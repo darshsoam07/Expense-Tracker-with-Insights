@@ -59,3 +59,8 @@ The overview is a read-only aggregation of existing API resources. It introduces
 ## Financial workspace UI refresh
 
 Accounts, Ledger Explorer, Internal Transfers, and Payment Hub use the shared Institutional Luxury workspace styles. Their data, forms, permissions, safe-retry behavior, API commands, and status transitions remain driven by the existing typed API and backend. Account and ledger amounts retain the API's currency and exact decimal string. Payment instructions and external rail outcomes remain explicitly simulated.
+
+
+## Operations workbench refresh
+
+Review & Approvals, Exceptions, Settlements and Reconciliation use the Institutional Luxury operations-workspace presentation. Their existing typed API calls, reviewer independence, decision reasons, exception assignment/state transitions, customer-scoped settlement controls, CSV import and reconciliation actions remain unchanged. Lists and details distinguish loading, unavailable and empty states. Counts and amounts are shown only when returned by their respective APIs.
