@@ -1,4 +1,5 @@
 :root {
+  /* Institutional Luxury palette */
   --lo-canvas: #F3F1EB;
   --lo-forest: #111B18;
   --lo-emerald: #244F43;
@@ -11,7 +12,57 @@
   --lo-warning: #B77B36;
   --lo-critical: #B84F4B;
   --lo-secondary-text: #59645d;
+
+  /* Approved type families: Manrope for UI, IBM Plex Mono for financial data. */
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --ease: cubic-bezier(.22,1,.36,1);
+
+  /* Four-role type scale: display, heading, body, supporting. */
+  --lo-type-display: clamp(3.5rem, 6vw, 5rem);
+  --lo-type-heading: clamp(2rem, 3.2vw, 2.5rem);
+  --lo-type-body: 1rem;
+  --lo-type-support: 0.8125rem;
+  --lo-leading-display: 1.04;
+  --lo-leading-heading: 1.18;
+  --lo-leading-body: 1.65;
+  --lo-leading-support: 1.45;
+
+  /* 8px primary rhythm; 4px is reserved for compact metadata adjustments. */
+  --lo-grid-unit: 8px;
+  --lo-space-0: 0;
+  --lo-space-1: 4px;
+  --lo-space-2: 8px;
+  --lo-space-3: 16px;
+  --lo-space-4: 24px;
+  --lo-space-5: 32px;
+  --lo-space-6: 48px;
+  --lo-space-7: 64px;
+  --lo-space-8: 96px;
+
+  /* Three-tier surface depth: foundation -> glass -> opaque foreground. */
+  --lo-layer-foundation: 0;
+  --lo-layer-glass: 1;
+  --lo-layer-foreground: 2;
+  --lo-layer-overlay: 30;
+  --lo-glass-fill: rgba(255, 255, 255, 0.74);
+  --lo-glass-border: rgba(255, 255, 255, 0.82);
+  --lo-glass-blur: 18px;
+  --lo-glass-shadow: 0 18px 48px rgba(17, 27, 24, 0.08);
+  --lo-foreground-shadow: 0 12px 28px rgba(17, 27, 24, 0.06);
+
+  /* Ambient lighting remains tonal and subordinate to financial content. */
+  --lo-ambient-emerald: rgba(36, 79, 67, 0.14);
+  --lo-ambient-champagne: rgba(184, 154, 106, 0.13);
+  --lo-ambient-dark-emerald: rgba(98, 138, 111, 0.22);
+  --lo-ambient-dark-champagne: rgba(184, 154, 106, 0.11);
+
+  /* Motion tokens for short UI feedback and opt-in public-site choreography. */
+  --lo-motion-fast: 160ms;
+  --lo-motion-base: 220ms;
+  --lo-motion-reveal: 600ms;
+  --lo-motion-distance: 12px;
+  --lo-motion-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* Backwards-compatible alias used by the existing application stylesheet. */
+  --ease: var(--lo-motion-ease);
 }
