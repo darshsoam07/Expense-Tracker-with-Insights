@@ -353,7 +353,7 @@ export function FinancialWorkspace({ section }: { section: string }) {
               ) : (
                 <div className="financial-empty-state financial-empty-inline">
                   <ArrowLeftRight size={21} />
-                  <h3>No transfers on this page</h3>
+                  <h3>No posted transfers on this page.</h3>
                   <p>Transfer instructions returned by the API will appear here.</p>
                   {user?.permissions.includes("transfers.create") && (
                     <button className="button primary" disabled={activeAccounts.length < 2} onClick={() => setOpen(true)}>

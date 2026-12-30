@@ -109,7 +109,7 @@ function MakerHub({ maker }: { maker: string }) {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
-  return <div className="workspace-stack">
+  return <div className="workspace-stack payment-workspace">
     <header className="page-header"><div><p className="eyebrow">Simulated financial operations</p>
       <h1>Payment Hub</h1><p>Create reserved INR instructions and track simulated rail outcomes.</p>
     </div><span className="status-badge warning">SIMULATED RAIL</span></header>

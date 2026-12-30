@@ -54,3 +54,8 @@ The hero's dashboard preview is an illustrative synthetic-data composition, not 
 The authenticated console uses the shared Institutional Luxury foundation with a forest-green navigation shell, warm workspace canvas, opaque high-clarity data surfaces and responsive operational layouts. The overview requests accounts, transfers, payment instructions, approvals, settlement batches and exceptions from existing API endpoints independently. Failed resources are shown as unavailable rather than silently rendered as zero.
 
 The overview is a read-only aggregation of existing API resources. It introduces no new endpoint, does not alter financial workflows, and does not fabricate missing telemetry. Account balances are rendered from API currency and decimal strings without JavaScript floating-point conversion.
+
+
+## Financial workspace UI refresh
+
+Accounts, Ledger Explorer, Internal Transfers, and Payment Hub use the shared Institutional Luxury workspace styles. Their data, forms, permissions, safe-retry behavior, API commands, and status transitions remain driven by the existing typed API and backend. Account and ledger amounts retain the API's currency and exact decimal string. Payment instructions and external rail outcomes remain explicitly simulated.

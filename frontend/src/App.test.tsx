@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { App } from "./App";
-import { api } from "./api";
+import { api, type Account, type Payment, type Posting } from "./api";
 import workspaceStyles from "./index.css?raw";
 import { balancesFor, initialEntries } from "./model";
 
@@ -321,4 +321,81 @@ test("ledger preserves long narration and displays decimal text in financial typ
     style.remove();
     ledger.mockRestore();
   }
+});
+
+
+test("accounts workspace shows API balances and opens the customer-scoped account profile", async () => {
+  const account: Account = {
+    id: "acc-treasury", reference: "OPS-TREASURY-01",
+    customer_name: "Treasury Operating", customer_id: "customer-1",
+    membership_role: "owner", currency: "INR", status: "active",
+    ledger_balance: "1250000.00", held_amount: "25000.00",
+    available_balance: "1225000.00",
+  };
+  const list = vi.spyOn(api, "accounts").mockResolvedValue([account]);
+  const detail = vi.spyOn(api, "account").mockResolvedValue(account);
+  try {
+    window.history.replaceState({}, "", "/console/accounts");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Account directory" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Treasury Operating" })).toBeTruthy();
+    expect(screen.getByText("INR 1250000.00")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /View account/ }));
+    await waitFor(() => expect(detail).toHaveBeenCalledWith("acc-treasury"));
+    expect(screen.getByText("Available to operate")).toBeTruthy();
+    expect(screen.getByText("INR 1225000.00")).toBeTruthy();
+  } finally { list.mockRestore(); detail.mockRestore(); }
+});
+
+test("ledger workspace renders account-scoped postings with exact decimal text", async () => {
+  const account: Account = {
+    id: "acc-ledger", reference: "OPS-LEDGER-01",
+    customer_name: "Ledger Operating", customer_id: "customer-1",
+    membership_role: "owner", currency: "INR", status: "active",
+    ledger_balance: "10.00", held_amount: "0.00", available_balance: "10.00",
+  };
+  const posting: Posting = {
+    id: "posting-1", reference: "JRN-000042",
+    posted_at: "2026-12-30T10:30:00Z",
+    description: "Treasury reserve movement", direction: "debit",
+    amount: "1.20", currency: "INR",
+  };
+  const list = vi.spyOn(api, "accounts").mockResolvedValue([account]);
+  const ledger = vi.spyOn(api, "ledger").mockResolvedValue([posting]);
+  try {
+    window.history.replaceState({}, "", "/console/ledger");
+    render(<App />);
+    expect(await screen.findByText("Treasury reserve movement")).toBeTruthy();
+    expect(screen.getByText("JRN-000042")).toBeTruthy();
+    expect(screen.getByText("INR 1.20")).toBeTruthy();
+    expect(ledger).toHaveBeenCalledWith("acc-ledger", 0);
+  } finally { list.mockRestore(); ledger.mockRestore(); }
+});
+
+test("Payment Hub shows an API payment and opens its instruction detail", async () => {
+  const payment: Payment = {
+    id: "payment-001", customer_id: "customer-1", source_id: "acc-1",
+    actor_id: "usr_op_1", customer_reference: "INV-2026-0042",
+    beneficiary_name: "Cedar Supplies", destination_reference: "BEN-0091",
+    amount: "1500.25", currency: "INR", rail: "SIMULATED_INR",
+    status: "pending_approval", hold_id: "hold-001", approval_id: "approval-001",
+    approval_status: "pending", provider_reference: "SIM-RAIL-0001",
+    created_at: "2026-12-30T10:00:00Z", updated_at: "2026-12-30T10:01:00Z",
+    events: [{
+      id: "event-001", kind: "reserved", actor: "usr_op_1",
+      occurred_at: "2026-12-30T10:00:00Z", provider_reference: null,
+      detail: "Funds reserved pending review", correlation_id: null,
+    }],
+  };
+  const rows = vi.spyOn(api, "payments").mockResolvedValue([payment]);
+  const detail = vi.spyOn(api, "payment").mockResolvedValue(payment);
+  try {
+    window.history.replaceState({}, "", "/console/payments");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Cedar Supplies/ }));
+    await waitFor(() => expect(detail).toHaveBeenCalledWith("payment-001"));
+    expect(screen.getByRole("heading", { name: "Instruction detail" })).toBeTruthy();
+    expect(screen.getByText("SIMULATED INR")).toBeTruthy();
+    expect(screen.getByText("Funds reserved pending review")).toBeTruthy();
+  } finally { rows.mockRestore(); detail.mockRestore(); }
 });
