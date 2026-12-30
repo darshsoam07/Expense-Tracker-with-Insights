@@ -12,6 +12,7 @@ import {
   Check,
   ChevronRight,
   CircleDot,
+  Database,
   Fingerprint,
   GitBranch,
   Landmark,
@@ -26,7 +27,7 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Brand, StatusBadge } from "../components/ui";
+import { Brand } from "../components/ui";
 
 const capabilities = [
   {
