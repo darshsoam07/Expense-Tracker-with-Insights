@@ -59,6 +59,17 @@ describe("API-backed operations overview", () => {
     expect(screen.getByText("Operator One")).toBeTruthy();
   });
 
+  it("formats large INR balances with Indian digit grouping and exact decimals", async () => {
+    vi.mocked(api.accounts).mockResolvedValueOnce([{
+      id: "acc-large", reference: "OPS-LARGE", customer_name: "Reserve Account",
+      customer_id: "customer-1", membership_role: "owner", currency: "INR",
+      status: "active", ledger_balance: "12345678.90", held_amount: "0.00",
+      available_balance: "12345678.90",
+    }]);
+    renderOverview();
+    expect(await screen.findByText("INR 1,23,45,678.90")).toBeTruthy();
+  });
+
   it("keeps failed resources unavailable instead of showing a zero count", async () => {
     vi.mocked(api.accounts).mockRejectedValueOnce(new Error("network unavailable"));
     renderOverview();
