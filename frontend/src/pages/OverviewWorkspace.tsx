@@ -73,8 +73,8 @@ function formatDate(value: string): string {
 
 function statusTone(status: string): "success" | "warning" | "neutral" {
   const normalized = status.toLowerCase();
-  if (["active", "approved", "posted", "settled", "resolved", "completed", "processed"].some(word => normalized.includes(word))) return "success";
-  if (["failed", "rejected", "critical", "expired", "blocked"].some(word => normalized.includes(word))) return "warning";
+  if (["active", "approved", "posted", "settled", "resolved", "completed", "processed"].includes(normalized)) return "success";
+  if (["failed", "rejected", "critical", "expired", "blocked"].includes(normalized)) return "warning";
   return "neutral";
 }
 
@@ -228,7 +228,7 @@ export function OverviewWorkspace({ health }: { health: Health }) {
             <div><span className="overview-eyebrow">LATEST API RECORDS</span><h2>Recent operations</h2></div>
             <Link to="/console/payments" aria-label="View payment operations">Explore <ArrowUpRight size={14} /></Link>
           </div>
-          <ResourceMessage loading={resourceLoading} error={transfersUnavailable && paymentsUnavailable ? "Transfers and payments could not be loaded." : ""} empty={!operations.length} />
+          <ResourceMessage loading={resourceLoading} error={transfersUnavailable || paymentsUnavailable ? "One or more operation resources could not be loaded." : ""} empty={!operations.length} />
           {!resourceLoading && operations.length > 0 ? <OperationsTable operations={operations} /> : null}
         </article>
       </section>
@@ -283,7 +283,7 @@ export function OverviewWorkspace({ health }: { health: Health }) {
               {data.settlements.items.slice(0, 4).map(item => (
                 <Link className="overview-compact-row" to="/console/settlements" key={item.id}>
                   <span className="overview-list-icon"><BookOpen size={16} /></span>
-                  <span><strong>{item.id.slice(0, 18)}</strong><small>{formatDate(item.created_at)} · {item.item_count ?? 0} item(s)</small></span>
+                  <span><strong>{item.id.slice(0, 18)}</strong><small>{formatDate(item.created_at)} · {item.item_count === undefined ? "Item count unavailable" : item.item_count + " item(s)"}</small></span>
                   <span className="overview-row-end"><StatusBadge tone={statusTone(item.status)}>{item.status}</StatusBadge></span>
                 </Link>
               ))}
