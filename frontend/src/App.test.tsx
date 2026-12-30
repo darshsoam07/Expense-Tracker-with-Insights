@@ -468,9 +468,10 @@ test("exceptions workspace displays API severity, status and investigation timel
     fireEvent.click(await screen.findByRole("button", { name: /Statement amount mismatch/ }));
     await waitFor(() => expect(detail).toHaveBeenCalledWith("exception-001"));
     expect(screen.getByRole("heading", { name: "Statement amount mismatch" })).toBeTruthy();
-    expect(screen.getByText("critical", { exact: true })).toBeTruthy();
-    expect(screen.getByText("investigating", { exact: true })).toBeTruthy();
-    expect(screen.getByText("Imported statement amount does not match the internal record.")).toBeTruthy();
+    const detailPanel = screen.getByRole("region", { name: "Exception detail" });
+    expect(within(detailPanel).getByText("critical", { exact: true })).toBeTruthy();
+    expect(within(detailPanel).getByText("Investigating", { exact: true })).toBeTruthy();
+    expect(within(detailPanel).getByText("Imported statement amount does not match the internal record.")).toBeTruthy();
   } finally {
     list.mockRestore();
     detail.mockRestore();
@@ -529,11 +530,12 @@ test("reconciliation workspace displays only API-reported matched and exception 
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: /reconciliation-2026-001/ }));
     expect(await screen.findByText("Matched records")).toBeTruthy();
-    expect(screen.getByText("4", { exact: true })).toBeTruthy();
-    expect(screen.getByText("Exceptions")).toBeTruthy();
-    expect(screen.getByText("1", { exact: true })).toBeTruthy();
-    expect(screen.getByText("Statement rows")).toBeTruthy();
-    expect(screen.getByText("5", { exact: true })).toBeTruthy();
+    const metrics = screen.getByText("Matched records").closest(".ops-fact-grid")!;
+    expect(within(metrics).getByText("4", { exact: true })).toBeTruthy();
+    expect(within(metrics).getByText("Exceptions")).toBeTruthy();
+    expect(within(metrics).getByText("1", { exact: true })).toBeTruthy();
+    expect(within(metrics).getByText("Statement rows")).toBeTruthy();
+    expect(within(metrics).getByText("5", { exact: true })).toBeTruthy();
   } finally {
     list.mockRestore();
     items.mockRestore();
