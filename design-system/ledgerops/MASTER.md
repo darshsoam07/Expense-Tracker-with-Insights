@@ -1,46 +1,90 @@
 # LedgerOps — Institutional Luxury Design System
 
-This specification implements the approved LedgerOps 2.0 blueprint for the public website and operations console.
+This document is the implementation contract for LedgerOps' public product website and banking operations console. It complements the product blueprint and must be updated alongside the CSS tokens when the visual system changes.
 
-## Palette
+## Brand and palette
+
+**Institutional Luxury** combines private-banking refinement with precise enterprise operations software. The interface should feel premium, mature, calm, credible and editorial.
 
 | Token | Value | Purpose |
 |---|---|---|
-| --lo-canvas | #F3F1EB | Warm application canvas |
-| --lo-forest | #111B18 | Sidebar and editorial dark sections |
-| --lo-emerald | #244F43 | Primary actions and financial emphasis |
-| --lo-champagne | #B89A6A | Small premium accents and chart markers |
-| --lo-card | #FFFFFF | Panels and cards |
-| --lo-border | #E6E1D7 | Hairline boundaries |
-| --lo-text | #18211D | Main text |
-| --lo-muted | #747D76 | Decorative or large secondary labels |
-| --lo-secondary-text | #59645D | Accessible small supporting text |
-| --lo-success | #34775C | Success semantics |
-| --lo-warning | #B77B36 | Warning semantics |
-| --lo-critical | #B84F4B | Critical semantics |
+| \`--lo-canvas\` | \`#F3F1EB\` | Warm application canvas |
+| \`--lo-forest\` | \`#111B18\` | Sidebar and deep editorial surfaces |
+| \`--lo-emerald\` | \`#244F43\` | Primary action and financial emphasis |
+| \`--lo-champagne\` | \`#B89A6A\` | Small premium accents and chart markers |
+| \`--lo-card\` | \`#FFFFFF\` | Opaque content surfaces |
+| \`--lo-border\` | \`#E6E1D7\` | Hairline boundaries |
+| \`--lo-text\` | \`#18211D\` | Primary text |
+| \`--lo-muted\` | \`#747D76\` | Large/decorative secondary labels |
+| \`--lo-secondary-text\` | \`#59645D\` | Supporting text |
+| \`--lo-success\` | \`#34775C\` | Successful state |
+| \`--lo-warning\` | \`#B77B36\` | Attention state |
+| \`--lo-critical\` | \`#B84F4B\` | Failure state |
 
-Use darker semantic text variants for small status text on tinted backgrounds. Champagne accents carry no essential information by themselves.
+Champagne is decorative and must never be the only carrier of information. Maintain WCAG AA contrast for ordinary text and visible focus states. Do not introduce competing accent palettes, neon effects, or cyberpunk styling.
 
-## Typography and spacing
+## Four-role typography scale
 
-Manrope is the interface and heading family. IBM Plex Mono is reserved for money, identifiers, timestamps and numerical metadata. Financial numerals use tabular figures.
+Manrope remains the interface and heading family. IBM Plex Mono is reserved for money, transaction/account identifiers, timestamps and technical metadata. Financial values use tabular numerals.
 
-Use an 8px primary spacing rhythm with 4px adjustments for compact metadata. Public content has a 1240px maximum width. Console gutters scale from 36px to 18px. The desktop sidebar is 248px, with a 78px collapsed rail. Cards have 14px radii, buttons 7px, dialogs 16px.
+| Role | Token | Value | Intended use |
+|---|---|---:|---|
+| Display | \`--lo-type-display\` | \`clamp(3.5rem, 6vw, 5rem)\` | Public hero and major campaign statement |
+| Heading | \`--lo-type-heading\` | \`clamp(2rem, 3.2vw, 2.5rem)\` | Section and page headings |
+| Body | \`--lo-type-body\` | \`1rem\` | Primary reading content |
+| Supporting | \`--lo-type-support\` | \`0.8125rem\` | Labels, secondary information and metadata |
 
-## Components and behavior
+Line-height is role-specific through \`--lo-leading-*\` tokens. Use the four semantic utilities—\`.lo-type-display\`, \`.lo-type-heading\`, \`.lo-type-body\`, and \`.lo-type-support\`—rather than inventing another arbitrary type size. Dense tables may use compact component-specific styling, but essential financial data must remain comfortably readable.
+
+## 8-point layout rhythm
+
+The primary unit is \`--lo-grid-unit: 8px\`. The spacing scale is \`0, 4, 8, 16, 24, 32, 48, 64, 96px\`; the 4px half-step is for compact metadata and optical alignment, not general section spacing.
+
+Use \`--lo-space-*\` tokens for component padding, layout gaps and section separation. Public content has a 1240px maximum width. Console gutters scale from 36px to 18px. The desktop sidebar is 248px, with a 78px compact rail. Cards generally use 14–18px radii; buttons and inputs remain tighter.
+
+## Three-tier surface architecture
+
+Surfaces follow a deliberate depth order. These classes are opt-in primitives; they do not change existing pages until a component applies them.
+
+| Tier | Utility | Responsibility |
+|---|---|---|
+| 1 — Foundation | \`.lo-surface-foundation\` | Establishes stacking context and the base canvas |
+| 2 — Glass | \`.lo-glass-surface\` | Selective translucent panel with controlled blur, border and shadow |
+| 3 — Foreground | \`.lo-foreground-surface\` | Opaque, high-clarity surface for actions and financial information |
+
+Glass is for selected hero/product-preview surfaces and contextual panels—not every card or table. Account balances, transaction details, forms, approval actions and dense operational tables should use opaque foreground surfaces. Provide a readable near-opaque fallback when backdrop filters are unsupported.
+
+## Ambient lighting
+
+\`.lo-atmosphere\` adds low-contrast emerald and champagne radial lighting over the established canvas. \`.lo-atmosphere--dark\` provides a restrained version for deep editorial sections. Lighting is static in the foundation layer; any later animation must be subtle, isolated to the public website, and must not compete with financial information.
+
+## Motion and accessibility contract
+
+Motion tokens are \`--lo-motion-fast\` (160ms), \`--lo-motion-base\` (220ms), and \`--lo-motion-reveal\` (600ms), with \`--lo-motion-ease\` shared by CSS transitions and future GSAP timelines. \`.lo-motion-interactive\` is an opt-in micro-interaction utility.
+
+- Console interactions are immediate and restrained; never delay transaction or approval feedback.
+- Scroll choreography belongs on the public product website, not dense banking workflows.
+- GSAP/ScrollTrigger are introduced only with the public-site motion implementation, not as unused dependencies in the foundation.
+- Scroll reveals must be progressive enhancements: content remains visible when JavaScript or animation initialization is unavailable.
+- Future GSAP timelines must use \`gsap.matchMedia()\` or an equivalent reduced-motion branch.
+- Respect \`prefers-reduced-motion\`: disable smooth scrolling, animation and transition effects.
+- Animate transform and opacity where motion is justified. Do not animate financial values in a way that implies a change to the underlying data.
+
+## Shared components and behavior
 
 Shared components include AppShell, Sidebar, Topbar, PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, TransactionRow, ActivityTimeline, ChartPanel, EmptyState, LoadingState, ErrorState and ConfirmationDialog.
 
-Every destination has its own URL under /console. Unsupported workflows display an unavailable state with no invented records. Authentication-dependent administration explains its access requirement. The Operator and Auditor personas preview UI access only.
-
-Transfers, journal rows and balances share one browser-memory dataset. Journal rows open a detail dialog with matching debit/credit postings, copy-key feedback and replay detection. CSV export uses the filtered journal. Settings can reset demo data after confirmation.
-
-## Motion and accessibility
-
-Entrance animations are limited to the public hero and dialogs. Use transform and opacity at 180–250ms with cubic-bezier(.22,1,.36,1). Hover colors use 180ms. Reduced motion disables transitions, transforms introduced by animations and smooth scrolling. No scroll fade-ins.
-
-Tables scroll within their cards. Mobile navigation is keyboard operable, traps focus while open, restores focus on dismissal, and is inert while hidden. Controls have visible focus and accessible labels.
+Every destination has its own URL under \`/console\`. Unsupported workflows display an unavailable state with no invented records. Authentication-dependent administration explains its access requirement. The backend remains the authority for identity, authorization and financial state.
 
 ## Data provenance
 
-The financial charts derive from the labelled synthetic journal. Pending approvals and exception queues display unavailable integrations. API readiness comes from the existing FastAPI endpoint and reports the latest check time. Latency, utilization and other absent metrics remain unavailable.
+Financial displays must use the currency and values returned by the relevant API or explicitly labelled synthetic fixture. API readiness comes from the existing FastAPI endpoint and reports the latest check time. Latency, utilization, queue depth and other absent metrics remain unavailable rather than being represented as zero.
+
+## Foundation acceptance
+
+- All four typography roles and the 8px spacing rhythm are available as documented CSS tokens.
+- The three surface tiers and both ambient-light variants are opt-in CSS utilities.
+- Unsupported glass blur has a legible fallback.
+- Reduced-motion preferences override smooth scrolling and motion effects.
+- Tests protect the presence of the design tokens and utility contracts.
+- The public website and console retain their current behavior until later UI implementation PRs adopt these primitives.

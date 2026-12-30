@@ -1,0 +1,147 @@
+/*
+ * Opt-in design primitives for the LedgerOps Institutional Luxury system.
+ * Import after tokens.css. Existing screens are unchanged until a utility is applied.
+ */
+
+.lo-type-display {
+  font-family: var(--font-sans);
+  font-size: var(--lo-type-display);
+  line-height: var(--lo-leading-display);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.lo-type-heading {
+  font-family: var(--font-sans);
+  font-size: var(--lo-type-heading);
+  line-height: var(--lo-leading-heading);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lo-type-body {
+  font-size: var(--lo-type-body);
+  line-height: var(--lo-leading-body);
+}
+
+.lo-type-support {
+  font-size: var(--lo-type-support);
+  line-height: var(--lo-leading-support);
+}
+
+.lo-surface-foundation {
+  position: relative;
+  z-index: var(--lo-layer-foundation);
+  isolation: isolate;
+  background: var(--lo-canvas);
+}
+
+.lo-atmosphere {
+  background:
+    radial-gradient(
+      ellipse at 82% 12%,
+      var(--lo-ambient-emerald),
+      transparent 46%
+    ),
+    radial-gradient(
+      ellipse at 12% 86%,
+      var(--lo-ambient-champagne),
+      transparent 42%
+    ),
+    var(--lo-canvas);
+}
+
+.lo-atmosphere--dark {
+  background:
+    radial-gradient(
+      ellipse at 82% 12%,
+      var(--lo-ambient-dark-emerald),
+      transparent 46%
+    ),
+    radial-gradient(
+      ellipse at 12% 86%,
+      var(--lo-ambient-dark-champagne),
+      transparent 42%
+    ),
+    var(--lo-forest);
+  color: #f3f1eb;
+}
+
+.lo-glass-surface {
+  position: relative;
+  z-index: var(--lo-layer-glass);
+  color: var(--lo-text);
+  background: var(--lo-glass-fill);
+  border: 1px solid var(--lo-glass-border);
+  box-shadow: var(--lo-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--lo-glass-blur));
+  backdrop-filter: blur(var(--lo-glass-blur));
+}
+
+.lo-foreground-surface {
+  position: relative;
+  z-index: var(--lo-layer-foreground);
+  color: var(--lo-text);
+  background: var(--lo-card);
+  box-shadow: var(--lo-foreground-shadow);
+}
+
+.lo-motion-interactive {
+  transition:
+    transform var(--lo-motion-fast) var(--lo-motion-ease),
+    box-shadow var(--lo-motion-fast) var(--lo-motion-ease),
+    background-color var(--lo-motion-fast) var(--lo-motion-ease),
+    color var(--lo-motion-fast) var(--lo-motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lo-motion-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lo-foreground-shadow);
+  }
+}
+
+.lo-motion-interactive:active {
+  transform: translateY(0);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .lo-glass-surface {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+@media (forced-colors: active) {
+  .lo-glass-surface,
+  .lo-foreground-surface {
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lo-motion-interactive,
+  .lo-motion-interactive:hover,
+  .lo-motion-interactive:active {
+    transform: none !important;
+  }
+}

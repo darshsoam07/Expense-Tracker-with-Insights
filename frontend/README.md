@@ -31,3 +31,12 @@ For layout stress testing, append ?data=worst to a console route during developm
 Vitest and Testing Library cover both transfer directions, preservation of the combined balance, transfer creation across navigation, replay detection, filtered empty states, auditor controls, and health failures with retry feedback. The API response is stubbed in component tests. Browser verification uses the real local readiness route.
 
 The approved palette is in ../design-system/ledgerops/tokens.css. Its documentation is maintained alongside the implementation.
+
+
+## Design foundation
+
+The shared design tokens live in \`../design-system/ledgerops/tokens.css\`. The four semantic type roles, 8px spacing rhythm, surface-depth tokens, ambient-light colors and motion timings are documented in \`../design-system/ledgerops/MASTER.md\`.
+
+The opt-in utility layer is imported by \`src/index.css\` from \`src/design-system.css\`. It provides typography utilities, the foundation/glass/foreground surface tiers, restrained ambient backgrounds and reduced-motion overrides. Existing pages do not change until they opt into these classes.
+
+GSAP and ScrollTrigger are intentionally deferred to the public-website motion PR so the dependency is introduced with actual scroll choreography rather than added unused to the foundation.
