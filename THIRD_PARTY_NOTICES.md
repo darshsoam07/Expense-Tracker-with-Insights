@@ -4,8 +4,8 @@
 
 The public LedgerOps website uses GSAP and its ScrollTrigger plugin for progressive-enhancement motion effects.
 
-- Package: \`gsap\`
-- Locked version: \`3.15.1\`
+- Package: `gsap`
+- Locked version: `3.15.1`
 - License metadata: GSAP Standard (no-charge) license, as declared by the published package.
 - Official terms: https://gsap.com/licensing/
 
