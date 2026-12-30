@@ -1,79 +1,243 @@
 import { useEffect, useState } from "react";
+import { ArrowUpRight, Banknote, FileSpreadsheet, Layers, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { api, type SettlementKind, type SettlementRecord } from "../api";
 import { useAuth } from "../context/AuthContext";
+import { PageHeader, StatusBadge } from "../components/ui";
 
 const sections: Record<SettlementKind,string> = {
-  batches:"Settlement batches", statements:"Statements", "reconciliation-runs":"Reconciliation runs"
+  batches: "Settlement batches",
+  statements: "Statements",
+  "reconciliation-runs": "Reconciliation runs",
 };
+
+function statusTone(status: string): "success" | "warning" | "neutral" {
+  if (["settled","completed","matched","reconciled"].includes(status)) return "success";
+  if (["failed","rejected","mismatch","partially_settled"].includes(status)) return "warning";
+  return "neutral";
+}
+function displayDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "Date unavailable" : date.toLocaleString("en-IN", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
 function fields(row: Record<string,unknown>) {
-  return <dl className="detail-grid">{Object.entries(row).filter(([,v])=>v!==null && typeof v!=="object")
-    .map(([k,v])=><div key={k}><dt>{k.replaceAll("_"," ")}</dt><dd className="mono">{String(v)}</dd></div>)}</dl>;
+  return <dl className="ops-dynamic-fields">{Object.entries(row).filter(([,value]) => value !== null && typeof value !== "object")
+    .map(([key,value]) => <div key={key}><dt>{key.replaceAll("_"," ")}</dt><dd className="numeric">{String(value)}</dd></div>)}</dl>;
 }
 
 export function SettlementWorkspace({initial}:{initial:SettlementKind}) {
-  const {user}=useAuth();
-  const write=user?.permissions.includes("payments.submit");
-  const [kind,choose]=useState(initial), [rows,setRows]=useState<SettlementRecord[]>([]);
-  const [selected,select]=useState<SettlementRecord>(), [items,setItems]=useState<Record<string,unknown>[]>([]);
-  const [customers,setCustomers]=useState<Map<string,string>>(new Map()), [customer,setCustomer]=useState("");
-  const [file,setFile]=useState<File>(), [offset,page]=useState(0), [itemOffset,itemPage]=useState(0);
-  const [revision,refresh]=useState(0), [busy,setBusy]=useState(false), [error,setError]=useState("");
-  useEffect(()=>{
-    let live=true;
-    if(write) api.accounts().then(accounts=>{
-      if(!live)return;
-      const choices=new Map<string,string>();
-      accounts.forEach(a=>{if(a.customer_id && a.membership_role!=="viewer")choices.set(a.customer_id,a.customer_name);});
-      setCustomers(choices);setCustomer(choices.keys().next().value || "");
-    }).catch(e=>{if(live)setError(e.message);});
-    return ()=>{live=false;};
+  const {user} = useAuth();
+  const write = user?.permissions.includes("payments.submit");
+  const [kind,choose] = useState(initial);
+  const [rows,setRows] = useState<SettlementRecord[]>([]);
+  const [selected,select] = useState<SettlementRecord>();
+  const [items,setItems] = useState<Record<string,unknown>[]>([]);
+  const [customers,setCustomers] = useState<Map<string,string>>(new Map());
+  const [customer,setCustomer] = useState("");
+  const [file,setFile] = useState<File>();
+  const [offset,page] = useState(0);
+  const [itemOffset,itemPage] = useState(0);
+  const [revision,refresh] = useState(0);
+  const [busy,setBusy] = useState(false);
+  const [loading,setLoading] = useState(true);
+  const [itemLoading,setItemLoading] = useState(false);
+  const [error,setError] = useState("");
+  const [itemError,setItemError] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    if (write) {
+      api.accounts().then(accounts => {
+        if (!live) return;
+        const choices = new Map<string,string>();
+        accounts.forEach(account => {
+          if (account.customer_id && account.membership_role !== "viewer") {
+            choices.set(account.customer_id,account.customer_name);
+          }
+        });
+        setCustomers(choices);
+        setCustomer(choices.keys().next().value || "");
+      }).catch(value => {if (live) setError((value as Error).message);});
+    }
+    return () => {live=false;};
   },[write]);
-  useEffect(()=>{
-    let live=true; setRows([]);
-    api.settlementList(kind,offset).then(r=>{if(live)setRows(r);}).catch(e=>{if(live)setError(e.message);});
-    return ()=>{live=false;};
+
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    setError("");
+    api.settlementList(kind,offset)
+      .then(records => {if(live) setRows(records);})
+      .catch(value => {if(live) setError((value as Error).message);})
+      .finally(() => {if(live) setLoading(false);});
+    return () => {live=false;};
   },[kind,offset,revision]);
-  useEffect(()=>{
-    let live=true;setItems([]);
-    if(selected) api.settlementItems(kind,selected.id,itemOffset).then(r=>{if(live)setItems(r);}).catch(e=>{if(live)setError(e.message);});
-    return ()=>{live=false;};
+
+  useEffect(() => {
+    let live = true;
+    setItems([]);
+    setItemError("");
+    if (!selected) {
+      setItemLoading(false);
+      return () => {live=false;};
+    }
+    setItemLoading(true);
+    api.settlementItems(kind,selected.id,itemOffset)
+      .then(records => {if(live) setItems(records);})
+      .catch(value => {if(live) setItemError((value as Error).message);})
+      .finally(() => {if(live) setItemLoading(false);});
+    return () => {live=false;};
   },[kind,selected,itemOffset]);
-  useEffect(()=>{
-    const id=new URLSearchParams(location.search).get("batch");
-    let live=true;
-    if(id) api.settlementBatch(id).then(r=>{if(live)select(r);}).catch(e=>{if(live)setError(e.message);});
-    return ()=>{live=false;};
+
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("batch");
+    let live = true;
+    if(id) api.settlementBatch(id).then(record => {if(live) select(record);})
+      .catch(value => {if(live) setError((value as Error).message);});
+    return () => {live=false;};
   },[]);
+
   async function mutate(target:SettlementKind, action:()=>Promise<SettlementRecord>) {
-    setBusy(true);setError("");
-    try {const result=await action();choose(target);page(0);itemPage(0);select(result);refresh(v=>v+1);}
-    catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    setBusy(true);
+    setError("");
+    try {
+      const result = await action();
+      choose(target);
+      page(0);
+      itemPage(0);
+      select(result);
+      refresh(value => value+1);
+    } catch(value) {
+      setError((value as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
-  return <main className="workspace-stack"><header className="page-header"><h1>Settlement Management</h1></header>
-    {error && <p role="alert">{error}</p>}
-    <nav className="button-row" aria-label="Settlement views">{(Object.keys(sections) as SettlementKind[]).map(k=>
-      <button className="button secondary" key={k} disabled={busy} aria-pressed={kind===k}
-        onClick={()=>{choose(k);page(0);select(undefined);itemPage(0);setError("");}}>{sections[k]}</button>)}</nav>
-    {write && kind!=="reconciliation-runs" && <section className="panel"><label>Workspace<select value={customer} onChange={e=>setCustomer(e.target.value)}>
-      {[...customers].map(([id,name])=><option key={id} value={id}>{name} · {id.slice(0,8)}</option>)}</select></label>
-      {kind==="batches"?<button className="button primary" disabled={busy||!customer} onClick={()=>void mutate(kind,()=>api.makeBatch(customer))}>Create batch</button>:
-      <><label>Simulated rail CSV<input type="file" accept=".csv,text/csv" onChange={e=>setFile(e.target.files?.[0])}/></label>
-      <button className="button primary" disabled={busy||!customer||!file} onClick={()=>file && void mutate(kind,()=>api.importStatement(customer,file))}>Import statement</button></>}</section>}
-    <section className="panel"><h2>{sections[kind]}</h2>{rows.length===0 && <p>No records on this page.</p>}
-      {rows.map(r=><button key={r.id} className="activity-row" onClick={()=>{select(r);itemPage(0);}}>
-        <span className="mono">{r.filename||r.id}</span><span>{r.status}</span><span>{r.total && "INR "+r.total}</span>
-        {kind==="batches" && <span>{r.item_count} items · {r.settled_count} settled · {r.failed_count} failed · {new Date(r.created_at).toLocaleString()}</span>}</button>)}
-      <button disabled={!offset} onClick={()=>page(offset-25)}>Previous page</button>
-      <button disabled={rows.length<25} onClick={()=>page(offset+25)}>Next page</button></section>
-    {selected && <section className="panel"><h2>Record detail</h2>{fields({...selected})}
-      {selected.replayed && <p role="status">This statement was already imported.</p>}
-      {write && kind==="batches" && selected.status!=="settled" && <button className="button primary" disabled={busy} onClick={()=>void mutate(kind,()=>api.processBatch(selected.id))}>Process batch</button>}
-      {write && kind==="statements" && <button className="button primary" disabled={busy} onClick={()=>void mutate("reconciliation-runs",()=>api.reconcile(selected.id))}>Run reconciliation</button>}
-      <h3>Items</h3>{items.map((r,i)=><article key={String(r.id||r.payment_id||i)}>{fields(r)}
-      {typeof r.payment_id==="string" && <a href={"/console/payments?payment="+encodeURIComponent(r.payment_id)}>View payment</a>}
-      {((r.evidence as {internal?:{batch_id?:string}} | null)?.internal?.batch_id) && <a href={"/console/settlements?batch="+encodeURIComponent((r.evidence as {internal:{batch_id:string}}).internal.batch_id)}>View settlement batch</a>}
-      {r.evidence!=null && <details><summary>Matching evidence</summary><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(r.evidence,null,2)}</pre></details>}</article>)}
-      <button disabled={!itemOffset} onClick={()=>itemPage(itemOffset-25)}>Previous items</button>
-      <button disabled={items.length<25} onClick={()=>itemPage(itemOffset+25)}>Next items</button></section>}
-  </main>;
+
+  return (
+    <div className="workspace-stack operations-workspace settlements-workspace">
+      <PageHeader
+        eyebrow="OPERATIONS / SETTLEMENT CONTROL"
+        title={kind === "reconciliation-runs" ? "Reconciliation" : "Settlement management"}
+        description="Inspect simulated settlement batches, imported statements and reconciliation outcomes."
+        actions={<StatusBadge tone="warning">SIMULATED RAIL DATA</StatusBadge>}
+      />
+
+      <div className="ops-intro-strip">
+        <span className="ops-intro-icon"><ShieldCheck size={17}/></span>
+        <span><strong>Internal simulation only</strong><small>Statement imports and settlement processing do not connect to external banking rails.</small></span>
+        <span className="ops-page-count">{rows.length} on this page</span>
+      </div>
+
+      <nav className="ops-view-tabs" aria-label="Settlement views">
+        {(Object.keys(sections) as SettlementKind[]).map(value => (
+          <button className={kind===value ? "is-active" : ""} key={value} disabled={busy} aria-pressed={kind===value}
+            onClick={() => {choose(value);page(0);select(undefined);itemPage(0);setError("");setItemError("");}}>
+            {value==="batches" ? <Layers size={15}/> : value==="statements" ? <FileSpreadsheet size={15}/> : <Banknote size={15}/>}
+            {sections[value]}
+          </button>
+        ))}
+      </nav>
+
+      {error && <p role="alert" className="error-message ops-error">{error}</p>}
+
+      {write && kind !== "reconciliation-runs" ? (
+        <section className="panel ops-action-panel">
+          <div className="ops-panel-heading"><div><span className="ops-overline">CONTROLLED ACTIONS</span><h2>{kind==="batches" ? "Create a settlement batch" : "Import a simulated statement"}</h2><p>Actions are submitted to existing settlement APIs and recorded in the workspace.</p></div><ShieldCheck size={19}/></div>
+          <div className="ops-action-form">
+            <label>Customer workspace<select value={customer} onChange={event => setCustomer(event.target.value)}>
+              {[...customers].map(([id,name]) => <option key={id} value={id}>{name} · {id.slice(0,8)}</option>)}
+            </select></label>
+            {kind === "batches" ? (
+              <button className="button primary" disabled={busy || !customer} onClick={() => void mutate(kind,() => api.makeBatch(customer))}>Create batch <ArrowUpRight size={14}/></button>
+            ) : (
+              <>
+                <label>Simulated rail CSV<input type="file" accept=".csv,text/csv" onChange={event => setFile(event.target.files?.[0])}/></label>
+                {file && <small className="ops-selected-file">{file.name}</small>}
+                <button className="button primary" disabled={busy || !customer || !file} onClick={() => file && void mutate(kind,() => api.importStatement(customer,file))}>Import statement <ArrowUpRight size={14}/></button>
+              </>
+            )}
+          </div>
+        </section>
+      ) : !write ? (
+        <p className="ops-readonly-note"><ShieldCheck size={15}/> Read-only view. Your role does not include settlement processing permission.</p>
+      ) : null}
+
+      <section className="panel ops-queue-panel">
+        <div className="ops-panel-heading"><div><span className="ops-overline">API RECORD REGISTER</span><h2>{sections[kind]}</h2><p>Latest records from the selected settlement service.</p></div><span className="ops-page-count">{rows.length} record(s)</span></div>
+        {loading && <p role="status" className="ops-state-message">Loading {sections[kind].toLowerCase()}…</p>}
+        {!loading && !error && rows.length === 0 && <div className="ops-empty-state"><FileSpreadsheet size={23}/><h3>No records on this page</h3><p>The selected service returned no records for this page.</p></div>}
+        {!loading && rows.length > 0 && (
+          <div className="ops-record-list">
+            {rows.map(record => (
+              <button key={record.id} className={"ops-settlement-row"+(selected?.id===record.id?" is-selected":"")} aria-pressed={selected?.id===record.id}
+                disabled={busy} onClick={() => {select(record);itemPage(0);}}>
+                <span className="ops-record-icon">{kind==="batches" ? <Layers size={16}/> : kind==="statements" ? <FileSpreadsheet size={16}/> : <Banknote size={16}/>}</span>
+                <span className="ops-record-main"><strong>{record.filename || record.id}</strong><code>{record.id}</code><small>{displayDate(record.created_at)} · {record.item_count ?? record.row_count ?? "—"} item(s)</small></span>
+                <span className="ops-record-amount">{record.total !== undefined && <strong className="numeric">{record.currency || "INR"} {record.total}</strong>}<StatusBadge tone={statusTone(record.status)}>{record.status.replaceAll("_"," ")}</StatusBadge></span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="ops-pagination">
+          <button className="button secondary" disabled={busy || loading || !offset} onClick={() => page(Math.max(0,offset-25))}>Previous page</button>
+          <span>Page {Math.floor(offset/25)+1}</span>
+          <button className="button secondary" disabled={busy || loading || rows.length<25} onClick={() => page(offset+25)}>Next page</button>
+        </div>
+      </section>
+
+      {selected && (
+        <section className="panel ops-detail-panel" aria-label="Settlement record detail">
+          <div className="ops-detail-heading"><div><span className="ops-overline">RECORD DETAIL</span><h2>{sections[kind]}</h2><code>{selected.id}</code></div><StatusBadge tone={statusTone(selected.status)}>{selected.status.replaceAll("_"," ")}</StatusBadge></div>
+          {selected.replayed && <p role="status" className="ops-success-note">This statement was already imported. The existing import record has been opened.</p>}
+          {fields({...selected})}
+
+          {kind === "batches" && (
+            <div className="ops-fact-grid">
+              <div><span>Batch items</span><strong>{selected.item_count ?? "—"}</strong><small>API-reported count</small></div>
+              <div><span>Settled items</span><strong>{selected.settled_count ?? "—"}</strong><small>API-reported count</small></div>
+              <div><span>Failed items</span><strong>{selected.failed_count ?? "—"}</strong><small>API-reported count</small></div>
+            </div>
+          )}
+          {kind === "reconciliation-runs" && (
+            <div className="ops-fact-grid">
+              <div><span>Matched records</span><strong>{selected.matched_count ?? "—"}</strong><small>API-reported count</small></div>
+              <div><span>Exceptions</span><strong>{selected.exception_count ?? "—"}</strong><small>API-reported count</small></div>
+              <div><span>Statement rows</span><strong>{selected.row_count ?? "—"}</strong><small>API-reported count</small></div>
+            </div>
+          )}
+
+          <div className="ops-action-row">
+            {write && kind==="batches" && selected.status!=="settled" &&
+              <button className="button primary" disabled={busy} onClick={() => void mutate(kind,() => api.processBatch(selected.id))}>Process batch</button>}
+            {write && kind==="statements" &&
+              <button className="button primary" disabled={busy} onClick={() => void mutate("reconciliation-runs",() => api.reconcile(selected.id))}>Run reconciliation</button>}
+          </div>
+
+          <div className="ops-history-section">
+            <div className="ops-subheading"><div><span className="ops-overline">RECORD BREAKDOWN</span><h3>Items & evidence</h3></div><span className="ops-page-count">{items.length} on this page</span></div>
+            {itemLoading && <p role="status" className="ops-state-message">Loading record items…</p>}
+            {itemError && <p role="alert" className="error-message">{itemError}</p>}
+            {!itemLoading && !itemError && items.length===0 && <p className="ops-muted">No item records were returned for this page.</p>}
+            {items.map((record,index) => (
+              <article className="ops-item-card" key={String(record.id || record.payment_id || index)}>
+                {fields(record)}
+                <div className="ops-related-links">
+                  {typeof record.payment_id==="string" && <Link to={"/console/payments?payment="+encodeURIComponent(record.payment_id)}>View payment <ArrowUpRight size={13}/></Link>}
+                  {typeof (record.evidence as {internal?:{batch_id?:string}} | null)?.internal?.batch_id==="string" &&
+                    <Link to={"/console/settlements?batch="+encodeURIComponent((record.evidence as {internal:{batch_id:string}}).internal.batch_id)}>View settlement batch <ArrowUpRight size={13}/></Link>}
+                </div>
+                {record.evidence!=null && <details className="ops-evidence"><summary>View matching evidence</summary><pre>{JSON.stringify(record.evidence,null,2)}</pre></details>}
+              </article>
+            ))}
+            <div className="ops-pagination">
+              <button className="button secondary" disabled={busy || itemLoading || !itemOffset} onClick={() => itemPage(Math.max(0,itemOffset-25))}>Previous items</button>
+              <span>Page {Math.floor(itemOffset/25)+1}</span>
+              <button className="button secondary" disabled={busy || itemLoading || items.length<25} onClick={() => itemPage(itemOffset+25)}>Next items</button>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
 }
