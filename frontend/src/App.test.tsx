@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { App } from "./App";
-import { api, type Account, type Payment, type Posting } from "./api";
+import { api, type Account, type Approval, type ExceptionEvent, type ExceptionPage, type ExceptionRecord, type Payment, type Posting, type SettlementRecord } from "./api";
 import workspaceStyles from "./index.css?raw";
 import { balancesFor, initialEntries } from "./model";
 
@@ -398,4 +398,146 @@ test("Payment Hub shows an API payment and opens its instruction detail", async 
     expect(screen.getByText("SIMULATED INR")).toBeTruthy();
     expect(screen.getByText("Funds reserved pending review")).toBeTruthy();
   } finally { rows.mockRestore(); detail.mockRestore(); }
+});
+
+
+test("approvals workspace shows maker identity and blocks the maker from self-approval", async () => {
+  const approval: Approval = {
+    id: "approval-self-001",
+    maker: "usr_op_1",
+    maker_name: "Alice Operator",
+    source_id: "acc-source-001",
+    destination_id: "acc-destination-001",
+    amount: "2500.00",
+    currency: "INR",
+    status: "pending_approval",
+    required_count: 1,
+    hold_status: "active",
+    decisions: [],
+  };
+  const list = vi.spyOn(api, "approvals").mockResolvedValue([approval]);
+  const detail = vi.spyOn(api, "approval").mockResolvedValue(approval);
+  try {
+    window.history.replaceState({}, "", "/console/approvals");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Alice Operator/ }));
+    await waitFor(() => expect(detail).toHaveBeenCalledWith("approval-self-001"));
+    expect(screen.getByRole("heading", { name: "Decision record" })).toBeTruthy();
+    expect(screen.getByText("Another eligible reviewer must decide this request. You are its maker.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve request" })).toBeNull();
+  } finally {
+    list.mockRestore();
+    detail.mockRestore();
+  }
+});
+
+test("exceptions workspace displays API severity, status and investigation timeline", async () => {
+  const event: ExceptionEvent = {
+    id: "exception-event-001",
+    kind: "created",
+    actor_name: "Operations Service",
+    occurred_at: "2026-12-30T11:00:00Z",
+    note: "Imported statement amount does not match the internal record.",
+    previous_status: null,
+    next_status: "open",
+  };
+  const record: ExceptionRecord = {
+    id: "exception-001",
+    reference: "EXC-RECON-001",
+    customer_id: "customer-1",
+    exception_type: "amount_mismatch",
+    severity: "critical",
+    status: "investigating",
+    source_domain: "reconciliation",
+    source_reference: "STMT-ROW-018",
+    title: "Statement amount mismatch",
+    description: "The imported amount differs from the internal settlement record.",
+    assigned_user_id: null,
+    assigned_name: null,
+    resolution_summary: null,
+    created_at: "2026-12-30T11:00:00Z",
+    updated_at: "2026-12-30T11:10:00Z",
+    events: [event],
+  };
+  const page: ExceptionPage = { items: [record], total: 1, limit: 25, offset: 0 };
+  const list = vi.spyOn(api, "exceptions").mockResolvedValue(page);
+  const detail = vi.spyOn(api, "exception").mockResolvedValue(record);
+  try {
+    window.history.replaceState({}, "", "/console/exceptions");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Statement amount mismatch/ }));
+    await waitFor(() => expect(detail).toHaveBeenCalledWith("exception-001"));
+    expect(screen.getByRole("heading", { name: "Statement amount mismatch" })).toBeTruthy();
+    const detailPanel = screen.getByRole("region", { name: "Exception detail" });
+    expect(within(detailPanel).getByText("critical", { exact: true })).toBeTruthy();
+    expect(within(detailPanel).getByText("Investigating", { exact: true })).toBeTruthy();
+    expect(within(detailPanel).getByText("Imported statement amount does not match the internal record.")).toBeTruthy();
+  } finally {
+    list.mockRestore();
+    detail.mockRestore();
+  }
+});
+
+test("settlement workspace separates batch detail and item evidence", async () => {
+  const batch: SettlementRecord = {
+    id: "batch-2026-001",
+    customer_id: "customer-1",
+    status: "processed",
+    created_at: "2026-12-30T12:00:00Z",
+    currency: "INR",
+    total: "15750.00",
+    item_count: 3,
+    settled_count: 2,
+    failed_count: 1,
+  };
+  const list = vi.spyOn(api, "settlementList").mockResolvedValue([batch]);
+  const items = vi.spyOn(api, "settlementItems").mockResolvedValue([{
+    id: "batch-item-001",
+    payment_id: "payment-001",
+    status: "settled",
+    amount: "15000.00",
+    evidence: { internal: { batch_id: "batch-2026-001" } },
+  }]);
+  try {
+    window.history.replaceState({}, "", "/console/settlements");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /batch-2026-001/ }));
+    await waitFor(() => expect(items).toHaveBeenCalledWith("batches", "batch-2026-001", 0));
+    expect(screen.getByRole("heading", { name: "Items & evidence" })).toBeTruthy();
+    expect(screen.getByText("15750.00")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /View payment/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /View settlement batch/ })).toBeTruthy();
+  } finally {
+    list.mockRestore();
+    items.mockRestore();
+  }
+});
+
+test("reconciliation workspace displays only API-reported matched and exception counts", async () => {
+  const run: SettlementRecord = {
+    id: "reconciliation-2026-001",
+    customer_id: "customer-1",
+    status: "completed",
+    created_at: "2026-12-30T13:00:00Z",
+    matched_count: 4,
+    exception_count: 1,
+    row_count: 5,
+  };
+  const list = vi.spyOn(api, "settlementList").mockResolvedValue([run]);
+  const items = vi.spyOn(api, "settlementItems").mockResolvedValue([]);
+  try {
+    window.history.replaceState({}, "", "/console/reconciliation");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /reconciliation-2026-001/ }));
+    expect(await screen.findByText("Matched records")).toBeTruthy();
+    const metrics = screen.getByText("Matched records").closest(".ops-fact-grid")!;
+    expect(within(metrics).getByText("4", { exact: true })).toBeTruthy();
+    expect(within(metrics).getByText("Exceptions")).toBeTruthy();
+    expect(within(metrics).getByText("1", { exact: true })).toBeTruthy();
+    expect(within(metrics).getByText("Statement rows")).toBeTruthy();
+    expect(within(metrics).getByText("5", { exact: true })).toBeTruthy();
+  } finally {
+    list.mockRestore();
+    items.mockRestore();
+  }
 });

@@ -107,3 +107,12 @@ Financial displays must use the currency and values returned by the relevant API
 - Internal Transfers retains form validation, source/destination exclusion, request payload hashing and idempotency-key reuse on ambiguous retries.
 - Payment Hub retains maker identity, browser-storage retry recovery, permission-aware creation/submission/cancellation, and simulated-rail status language.
 - All four workspaces use opaque data surfaces, clear loading/error/empty states, responsive layouts and reduced-motion-safe CSS. No financial calculations or API behavior are moved into the presentation layer.
+
+
+## Operations workbench refinement
+
+- Approvals present maker identity, reservation state, reviewer requirements, prior decisions and an independent reason-required decision panel. Existing self-approval and prior-vote guards remain authoritative.
+- Exceptions use API-backed severity/status/type/source/date filters, case details, eligible-assignee loading, controlled workflow actions, notes and an investigation timeline. Existing permission and transition checks are preserved.
+- Settlement batches, imported statements and reconciliation runs share a clear tabbed register/detail pattern. Existing customer selection, settlement generation, CSV import, batch processing and reconciliation endpoints are retained.
+- API-provided totals, item counts, matched counts and exception counts are displayed as returned. The UI does not derive synthetic totals or reconcile values locally.
+- Loading, error, empty and read-only states are distinct. Responsive layouts and reduced-motion support apply across the operations workbench.
