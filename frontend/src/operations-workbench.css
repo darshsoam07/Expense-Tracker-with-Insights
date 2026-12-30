@@ -25,7 +25,7 @@
 .ops-record-list{display:grid}
 .ops-approval-row,.ops-exception-row,.ops-settlement-row{width:100%;min-width:0;display:grid;align-items:center;gap:12px;padding:14px 19px;border:0;border-bottom:1px solid #efede6;background:transparent;color:#2c3b30;text-align:left;transition:background 150ms ease}
 .ops-approval-row{grid-template-columns:34px minmax(0,1fr) auto 12px}
-.ops-exception-row{grid-template-columns:8px 34px minmax(0,1fr) auto}
+.ops-exception-row{grid-template-columns:8px minmax(0,1fr) auto}
 .ops-settlement-row{grid-template-columns:34px minmax(0,1fr) auto}
 .ops-approval-row:last-child,.ops-exception-row:last-child,.ops-settlement-row:last-child{border-bottom:0}
 .ops-approval-row:hover,.ops-exception-row:hover,.ops-settlement-row:hover,.ops-approval-row.is-selected,.ops-exception-row.is-selected,.ops-settlement-row.is-selected{background:#f8f7f1}
@@ -129,9 +129,9 @@
 .ops-approval-row{grid-template-columns:30px minmax(0,1fr);padding:13px 12px}
 .ops-approval-row .ops-record-amount{grid-column:2;display:flex;align-items:center;justify-items:start;flex-wrap:wrap;gap:8px;justify-self:start}
 .ops-row-chevron{display:none}
-.ops-exception-row,.ops-settlement-row{grid-template-columns:5px 29px minmax(0,1fr);padding:12px}
+.ops-exception-row{grid-template-columns:5px minmax(0,1fr) auto;padding:12px}.ops-settlement-row{grid-template-columns:29px minmax(0,1fr);padding:12px}
 .ops-settlement-row{grid-template-columns:29px minmax(0,1fr)}
-.ops-exception-row .ops-record-amount,.ops-settlement-row .ops-record-amount{grid-column:3;display:flex;align-items:center;justify-items:start;flex-wrap:wrap;gap:7px;justify-self:start}
+.ops-exception-row .ops-record-amount{grid-column:3;display:flex;align-items:center;justify-items:start;flex-wrap:wrap;gap:7px;justify-self:start}.ops-settlement-row .ops-record-amount{grid-column:2;display:flex;align-items:center;justify-items:start;flex-wrap:wrap;gap:7px;justify-self:start}
 .ops-settlement-row .ops-record-amount{grid-column:2}
 .ops-record-icon{width:29px;height:29px}
 .ops-detail-panel{padding:16px 14px}
