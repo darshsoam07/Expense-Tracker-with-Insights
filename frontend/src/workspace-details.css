@@ -1,0 +1,149 @@
+/* Individual financial workspaces — Institutional Luxury */
+.financial-workspace,.payment-workspace{display:grid;gap:19px}
+.financial-workspace .page-header,.payment-workspace .page-header{margin-bottom:0}
+.financial-workspace-notice{display:flex;align-items:center;gap:12px;min-height:59px;padding:11px 15px;border:1px solid #e5dcc8;border-radius:5px;background:#f5f0e5}
+.financial-notice-icon{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;color:#8a744c;background:#eae1ce}
+.financial-workspace-notice>span:nth-child(2){display:grid;gap:3px}
+.financial-workspace-notice strong{color:#3c4b3f;font-size:10px}
+.financial-workspace-notice small{color:#788176;font-size:9px}
+.financial-notice-source{margin-left:auto;color:#647a61;font:500 8px var(--font-mono);letter-spacing:.1em}
+.financial-state-panel{display:flex;align-items:center;gap:12px;padding:18px 20px}
+.financial-state-panel>span:first-child{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#41674e;background:#edf1e9}
+.financial-state-panel>span:nth-child(2){display:grid;gap:4px}
+.financial-state-panel strong{color:#334438;font-size:11px}
+.financial-state-panel small{color:#879187;font-size:9px}
+.financial-state-panel .button{margin-left:auto}
+.financial-state-error>span:first-child{display:grid;gap:4px}
+.financial-state-error>span:first-child strong{color:#8e5146}
+.financial-state-error>span:first-child small{color:#7c7771;font-size:10px;overflow-wrap:anywhere}
+.financial-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.financial-section-heading h2{margin:5px 0 0;color:#1d2d22;font-size:17px;font-weight:650;letter-spacing:-.03em}
+.financial-overline{color:#9a8054;font:500 8px var(--font-mono);letter-spacing:.14em}
+.financial-record-count{color:#879187;font:9px var(--font-mono)}
+.financial-list-heading{margin-top:3px}
+.financial-account-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.financial-account-card{display:flex;flex-direction:column;min-width:0;padding:21px 22px 18px}
+.financial-account-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.financial-account-icon{width:35px;height:35px;flex:0 0 auto;display:grid;place-items:center;border-radius:5px;color:#3f684b;background:#eef1e9}
+.financial-account-card .financial-overline{margin-bottom:5px}
+.financial-account-card h3{color:#1c2b21;font-size:16px;letter-spacing:-.025em;margin:0 0 5px}
+.financial-account-card>code,.financial-detail-panel code,.ledger-entry-copy code,.transfer-record-copy code{color:#7b877d;font:8px var(--font-mono);overflow-wrap:anywhere}
+.financial-account-values{display:grid;grid-template-columns:1fr 1fr;gap:13px 18px;margin-top:20px;padding-top:17px;border-top:1px solid #efede5}
+.financial-account-values>div{min-width:0;display:grid;gap:6px}
+.financial-account-values>div>span,.account-balance-grid>div>span{color:#899288;font-size:9px}
+.financial-account-values strong{color:#314737;font:500 11px var(--font-mono);overflow-wrap:anywhere}
+.financial-account-values .financial-available-value{grid-column:1/-1;padding-top:12px;border-top:1px dashed #e8e5db}
+.financial-account-values .financial-available-value strong{color:#234f3a;font-size:15px}
+.financial-account-action{align-self:flex-start;margin-top:18px;min-height:36px}
+.financial-empty-state{display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;gap:9px;padding:38px 20px;color:#54705a}
+.financial-empty-state h2,.financial-empty-state h3{margin:2px 0 0;color:#334438;font-size:13px}
+.financial-empty-state p{max-width:430px;margin:0;color:#899188;font-size:10px;line-height:1.7}
+.financial-empty-state .button{margin-top:8px}
+.financial-empty-inline{padding:34px 18px}
+.financial-detail-panel,.financial-record-panel{padding:21px 22px;overflow-wrap:anywhere}
+.financial-detail-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.financial-detail-actions .button{min-height:34px}
+.account-balance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.account-balance-grid>div{display:grid;gap:8px;min-width:0;padding:16px;border:1px solid #e8e5dc;background:#faf9f4;border-radius:5px}
+.account-balance-grid strong{color:#2d4a36;font:500 15px var(--font-mono);overflow-wrap:anywhere}
+.account-balance-grid small{color:#91998e;font-size:8px}
+.financial-record-panel>.financial-section-heading{padding-bottom:17px;border-bottom:1px solid #efede5}
+.financial-account-select{display:grid;gap:5px;min-width:min(320px,48%)}
+.financial-account-select>span{color:#7c887d;font-size:8px;font-weight:650}
+.financial-account-select select{min-height:36px;font-size:10px}
+.ledger-entry-list,.transfer-record-list{display:grid}
+.ledger-entry{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:13px;padding:16px 2px;border-bottom:1px solid #efede6}
+.ledger-entry:last-child,.transfer-record:last-child{border-bottom:0}
+.ledger-direction{width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.ledger-direction.is-debit{color:#90664f;background:#f5eee8}
+.ledger-direction.is-credit{color:#426b4c;background:#edf2eb}
+.ledger-entry-copy{display:grid;gap:5px;min-width:0}
+.ledger-entry-copy strong{color:#344238;font-size:10px;font-weight:650;overflow-wrap:anywhere}
+.ledger-entry-copy time{color:#929a90;font-size:8px}
+.ledger-entry-value{display:grid;gap:5px;text-align:right}
+.ledger-entry-value>span{color:#899288;font-size:8px;text-transform:capitalize}
+.ledger-entry-value strong{color:#334c39;font:500 11px var(--font-mono);white-space:nowrap}
+.workspace-pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.workspace-pagination>span{color:#879187;font:9px var(--font-mono)}
+.transfer-record{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 2px;border-bottom:1px solid #efede6}
+.transfer-record-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:5px;color:#41674b;background:#edf1e9}
+.transfer-record-copy{display:grid;gap:4px;min-width:0}
+.transfer-record-copy>strong{color:#2d3d31;font-size:10px;font-weight:650;overflow-wrap:anywhere}
+.transfer-record-copy>small{display:flex;align-items:center;gap:5px;color:#8b948a;font-size:8px;overflow-wrap:anywhere}
+.transfer-record-copy>small svg{color:#a58a5b}
+.transfer-record-copy time{color:#8b948a;font-size:8px}
+.transfer-record-result{display:grid;justify-items:end;gap:7px}
+.transfer-record-result>strong{color:#2f4a37;font:500 11px var(--font-mono);white-space:nowrap}
+.financial-transfer-form{display:grid;gap:14px}
+.financial-transfer-form fieldset{display:grid;gap:13px;border:0;padding:0;margin:0;min-width:0}
+.financial-transfer-form label{display:grid;gap:6px}
+.financial-transfer-form .financial-transfer-intro{display:flex;align-items:flex-start;gap:11px;padding:13px;background:#f5f2e9;border:1px solid #e7e1d3;border-radius:5px}
+.financial-transfer-intro p{margin:0;color:#69756a;font-size:10px;line-height:1.7}
+.financial-transfer-form input,.financial-transfer-form select{width:100%}
+.financial-transfer-form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:9px;border-top:1px solid #efede5}
+.financial-transfer-form-footer>span{color:#899187;font-size:8px}
+.payment-workspace .page-header{align-items:flex-end}
+.payment-compose-panel,.payment-list-panel,.payment-detail-panel,.recovery-panel{padding:21px 22px}
+.payment-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.payment-panel-heading>div{display:grid;gap:5px}
+.payment-panel-heading h2{margin:0;color:#1d2d22;font-size:15px}
+.payment-panel-heading p{margin:0;color:#899187;font-size:9px}
+.payment-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.payment-form-grid label{display:grid;gap:6px;min-width:0}
+.payment-form-grid input,.payment-form-grid select{width:100%;min-width:0}
+.payment-form-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:17px;padding-top:15px;border-top:1px solid #efede5}
+.payment-form-actions small{color:#8b948a;font-size:8px}
+.recovery-panel{background:#fbf6eb!important;border-color:#e5d8bd!important}
+.recovery-panel h2{color:#725d3d;font-size:14px}
+.payment-recovery-amount{color:#6a5a40;font:500 12px var(--font-mono)}
+.payment-activity-list{list-style:none;margin:0;padding:0}
+.payment-activity-list li{border-top:1px solid #efede5}
+.payment-activity-row{width:100%;display:grid;grid-template-columns:35px minmax(0,1fr) minmax(120px,auto) auto;align-items:center;gap:12px;padding:14px 4px;text-align:left}
+.payment-activity-row:hover{background:#faf9f4}
+.payment-row-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:5px;background:#eef1e9;color:#45694b}
+.payment-row-copy{display:grid;gap:4px;min-width:0}
+.payment-row-copy strong{color:#2d3d31;font-size:10px;font-weight:650;overflow-wrap:anywhere}
+.payment-row-copy small{color:#8b948a;font:8px var(--font-mono);overflow-wrap:anywhere}
+.payment-row-amount{color:#334b38;font:500 10px var(--font-mono);white-space:nowrap}
+.payment-list-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding-top:13px;border-top:1px solid #efede5}
+.payment-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:#e9e6dd;border:1px solid #e9e6dd}
+.payment-detail-grid>div{min-width:0;display:grid;gap:6px;padding:13px;background:#fffefa}
+.payment-detail-grid dt{color:#8a9389;font-size:8px}
+.payment-detail-grid dd{margin:0;color:#35473a;font:500 9px var(--font-mono);overflow-wrap:anywhere}
+.payment-settlement-note{margin:14px 0 0;padding:11px 13px;border:1px solid #e4e3d8;background:#f7f6f0;border-radius:4px;color:#667367;font-size:9px;line-height:1.7}
+.payment-lifecycle-heading{display:flex;align-items:center;gap:8px;margin-top:19px;padding-top:15px;border-top:1px solid #efede5;color:#465b49;font-size:10px;font-weight:650}
+.payment-lifecycle{margin:0;padding:0;list-style:none}
+.payment-lifecycle li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;padding:12px 0;border-bottom:1px solid #efede5;color:#657266;font-size:9px}
+.payment-lifecycle li:before{content:"";width:6px;height:6px;margin-top:4px;border-radius:50%;background:#b69a69}
+.payment-lifecycle strong{color:#334438;font-size:9px}
+.payment-workspace .error-message{padding:12px 14px;border:1px solid #e8d4ce;border-radius:4px;background:#fbf3f0}
+.financial-detail-panel [aria-label="Account holds"]{margin-top:22px;padding-top:18px;border-top:1px solid #efede5}
+.financial-detail-panel [aria-label="Account holds"]>h3{color:#35473a;font-size:13px}
+.financial-detail-panel [aria-label="Account holds"]>article{padding:14px 0;border-bottom:1px solid #efede5}
+.financial-detail-panel [aria-label="Account holds"]>article>strong{color:#3d4d40;font-size:10px}
+.financial-detail-panel [aria-label="Account holds"]>article>p{color:#7d887e;font-size:9px;line-height:1.7}
+.financial-detail-panel [aria-label="Hold history"]{padding:12px;background:#f7f6f0;border-radius:4px}
+.financial-detail-panel [aria-label="Hold history"] p{color:#69766a;font-size:8px;overflow-wrap:anywhere}
+.financial-detail-panel [aria-label="Account holds"] button{margin:4px 6px 4px 0}
+.financial-workspace button:focus-visible,.payment-workspace button:focus-visible{outline-offset:3px}
+@media(max-width:980px){.financial-account-grid{grid-template-columns:1fr}.account-balance-grid{grid-template-columns:1fr 1fr}.payment-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+.financial-workspace-notice{align-items:flex-start;padding:10px}.financial-notice-source{font-size:6px;margin-top:4px}
+.financial-section-heading{align-items:flex-start;flex-direction:column}.financial-record-count{margin-top:-7px}
+.financial-account-grid{grid-template-columns:1fr}.financial-account-card{padding:17px}
+.account-balance-grid{grid-template-columns:1fr}.account-balance-grid>div{padding:12px}
+.financial-account-select{min-width:100%;width:100%}
+.financial-record-panel,.financial-detail-panel,.payment-compose-panel,.payment-list-panel,.payment-detail-panel,.recovery-panel{padding:16px 14px}
+.ledger-entry{grid-template-columns:31px minmax(0,1fr);gap:9px}.ledger-direction{width:29px;height:29px}
+.ledger-entry-value{grid-column:2;justify-items:start;text-align:left}
+.transfer-record{grid-template-columns:30px minmax(0,1fr);gap:9px}.transfer-record-icon{width:29px;height:29px}
+.transfer-record-result{grid-column:2;justify-items:start;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.financial-transfer-form-footer,.payment-form-actions{align-items:stretch;flex-direction:column}
+.financial-transfer-form-footer .button,.payment-form-actions .button{width:100%}
+.payment-form-grid{grid-template-columns:1fr}
+.payment-activity-row{grid-template-columns:30px minmax(0,1fr);gap:8px}
+.payment-row-amount{grid-column:2}.payment-activity-row .status-badge{grid-column:2;justify-self:start}
+.payment-detail-grid{grid-template-columns:1fr 1fr}.payment-detail-grid>div{padding:10px}
+.payment-list-pagination{justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.financial-workspace *,.payment-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

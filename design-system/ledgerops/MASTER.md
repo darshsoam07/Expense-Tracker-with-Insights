@@ -98,3 +98,12 @@ Financial displays must use the currency and values returned by the relevant API
 - Balance strings remain decimal strings; the presentation layer does not aggregate monetary values using binary floating-point.
 - Existing workflows retain their API commands, authorization checks, confirmation behavior and status semantics.
 - Responsive navigation and tables preserve keyboard access and horizontal overflow rather than clipping financial values.
+
+
+## Financial workspace refinement
+
+- Accounts use customer-scoped summaries and an explicit account-detail view. Hold actions remain permission- and membership-aware through the existing AccountHolds component.
+- Ledger Explorer keeps account selection and paginated API postings, with debit/credit direction and exact decimal presentation.
+- Internal Transfers retains form validation, source/destination exclusion, request payload hashing and idempotency-key reuse on ambiguous retries.
+- Payment Hub retains maker identity, browser-storage retry recovery, permission-aware creation/submission/cancellation, and simulated-rail status language.
+- All four workspaces use opaque data surfaces, clear loading/error/empty states, responsive layouts and reduced-motion-safe CSS. No financial calculations or API behavior are moved into the presentation layer.
