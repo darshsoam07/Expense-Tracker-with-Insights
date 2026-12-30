@@ -3,6 +3,7 @@
 @import "../../design-system/ledgerops/tokens.css";
 @import "./design-system.css";
 @import "./public-website.css";
+@import "./console-refresh.css";
 
 * {
   box-sizing: border-box;

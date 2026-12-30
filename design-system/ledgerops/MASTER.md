@@ -88,3 +88,13 @@ Financial displays must use the currency and values returned by the relevant API
 - Reduced-motion preferences override smooth scrolling and motion effects.
 - Tests protect the presence of the design tokens and utility contracts.
 - The public website and console retain their current behavior until later UI implementation PRs adopt these primitives.
+
+
+## Banking operations console refresh
+
+- The shell uses persistent forest navigation, warm canvas, page context, explicit Sandbox state and live API readiness.
+- Financial and operational records use opaque high-contrast surfaces. Glass is not applied to dense tables, balances, forms or decisions.
+- The overview reads existing account, transfer, payment, approval, settlement and exception endpoints independently. Each resource distinguishes loading, empty and unavailable states.
+- Balance strings remain decimal strings; the presentation layer does not aggregate monetary values using binary floating-point.
+- Existing workflows retain their API commands, authorization checks, confirmation behavior and status semantics.
+- Responsive navigation and tables preserve keyboard access and horizontal overflow rather than clipping financial values.
