@@ -65,6 +65,7 @@ export function SettlementWorkspace({initial}:{initial:SettlementKind}) {
   useEffect(() => {
     let live = true;
     setLoading(true);
+    setRows([]);
     setError("");
     api.settlementList(kind,offset)
       .then(records => {if(live) setRows(records);})
