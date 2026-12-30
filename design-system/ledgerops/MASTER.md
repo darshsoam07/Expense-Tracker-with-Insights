@@ -64,7 +64,7 @@ Motion tokens are \`--lo-motion-fast\` (160ms), \`--lo-motion-base\` (220ms), an
 
 - Console interactions are immediate and restrained; never delay transaction or approval feedback.
 - Scroll choreography belongs on the public product website, not dense banking workflows.
-- GSAP/ScrollTrigger are introduced only with the public-site motion implementation, not as unused dependencies in the foundation.
+- GSAP and ScrollTrigger are used by the public-site motion layer only. Their timelines are scoped to the public experience; the authenticated console does not use scroll-driven animation.
 - Scroll reveals must be progressive enhancements: content remains visible when JavaScript or animation initialization is unavailable.
 - Future GSAP timelines must use \`gsap.matchMedia()\` or an equivalent reduced-motion branch.
 - Respect \`prefers-reduced-motion\`: disable smooth scrolling, animation and transition effects.
