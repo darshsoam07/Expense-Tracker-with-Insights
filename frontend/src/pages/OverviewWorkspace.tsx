@@ -56,7 +56,9 @@ function formatMoney(amount: string, currency: string): string {
   const [wholePart = "0", fraction] = value.split(".");
   const negative = wholePart.startsWith("-");
   const digits = negative ? wholePart.slice(1) : wholePart;
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const lastThree = digits.slice(-3);
+  const leading = digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  const grouped = leading ? leading + "," + lastThree : lastThree;
   return currency + " " + (negative ? "-" : "") + grouped +
     (fraction !== undefined ? "." + fraction : "");
 }
