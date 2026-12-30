@@ -1,36 +1,23 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  ArrowRight,
   ArrowUpRight,
-  ChevronRight,
-  CircleAlert,
-  Clock3,
   Copy,
   Database,
-  Plus,
   RefreshCw,
-  Scale,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  ActivityTimeline,
-  ChartPanel,
   ConfirmationDialog,
-  DataTable,
   EmptyState,
   ErrorState,
-  FilterBar,
   LoadingState,
-  MetricCard,
   PageHeader,
   StatusBadge,
 } from "../components/ui";
 import {
-  accountIds,
   accountNames,
-  balancesFor,
   money,
   type Entry,
   type Health,
@@ -42,6 +29,7 @@ import { ApprovalQueue } from "./ApprovalQueue";
 import { SettlementWorkspace } from "./SettlementWorkspace";
 import { PaymentHub } from "./PaymentHub";
 import { ExceptionsWorkspace } from "./ExceptionsWorkspace";
+import { OverviewWorkspace } from "./OverviewWorkspace";
 
 
 interface Props {
@@ -57,26 +45,8 @@ export function ConsolePages({
 
   const { user } = useAuth();
   const { section = "" } = useParams();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All statuses");
-  const [period, setPeriod] = useState("All activity");
-
   const [selected, setSelected] = useState<Entry | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
-
-  const balances = balancesFor(entries);
-  const visible = entries.filter((entry) =>
-    (entry.description + entry.id + accountNames[entry.source])
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
-  const filtered =
-    period === "Latest day"
-      ? visible.filter(
-          (entry) => entry.time.slice(0, 10) === entries[0]?.time.slice(0, 10),
-        )
-      : visible;
-  const totalVolume = filtered.reduce((sum, entry) => sum + entry.amount, 0);
 
   const title = destinations.find((item) => item.slug === section)?.label;
   async function copy(key: string) {
@@ -87,33 +57,6 @@ export function ConsolePages({
       toast.error("Clipboard unavailable");
     }
   }
-  const newTransfer = <Link className="button primary" to="/console/transfers"><Plus size={16}/> Internal transfers</Link>;
-  const journal = (
-    <section className="panel">
-      <div className="panel-heading">
-        <h2>
-          {section === "ledger" ? "Balanced journal" : "Recent transactions"}
-        </h2>
-        <span className="subtle">
-          Static demonstration data · Overview sample only
-        </span>
-      </div>
-      {section !== "" && (
-        <FilterBar
-          value={search}
-          setValue={setSearch}
-          status={status}
-          setStatus={setStatus}
-        />
-      )}
-      <DataTable entries={filtered} select={setSelected} />
-      {section === "" && (
-        <Link className="panel-footer-link" to="/console/transfers">
-          View all transactions <ArrowRight size={14} />
-        </Link>
-      )}
-    </section>
-  );
   const healthPanel = (
     <section className="panel health-panel">
       <div className="panel-heading">
@@ -153,184 +96,7 @@ export function ConsolePages({
         Choose a destination from the sidebar.
       </EmptyState>
     );
-  else if (section === "")
-    content = (
-      <>
-        <PageHeader
-          title="Workspace overview"
-          description="A considered view of your financial operations."
-          actions={
-            <div className="header-actions">
-              <label className="sr-only" htmlFor="period">
-                Activity period
-              </label>
-              <select
-                id="period"
-                value={period}
-                onChange={(event) => setPeriod(event.target.value)}
-              >
-                <option>All activity</option>
-                <option>Latest day</option>
-              </select>
-              {newTransfer}
-            </div>
-          }
-        />
-        <div className="demo-notice">
-          <span className="tiny-square" />
-          <strong>Sandbox workspace</strong>
-          <span>
-            Overview figures are static examples. Open Accounts for stored INR balances. Service readiness
-            is live.
-          </span>
-        </div>
-        <div className="financial-summary">
-          <div className="wealth-summary">
-            <div>
-              <span className="eyebrow">Total simulated balance</span>
-              <div className="wealth-amount numeric">
-                {money(balances[0] + balances[1])}
-                <span>USD</span>
-              </div>
-              <p>
-                <Scale size={15} /> Equal debits and credits across{" "}
-                {entries.length} transfers
-              </p>
-            </div>
-            <Link to="/console/accounts">
-              View accounts <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          <div className="summary-side">
-            <MetricCard
-              label="Synthetic accounts"
-              value="02"
-              detail="Operating & settlement"
-            />
-            <MetricCard
-              label="Transfer volume"
-              value={money(totalVolume)}
-              detail={
-                filtered.length + " demo transfers · " + period.toLowerCase()
-              }
-            />
-          </div>
-        </div>
-        <div className="charts-grid">
-          <ChartPanel
-            title="Transaction volume"
-            description="Demo journal · USD"
-          >
-            <div className="chart-total numeric">
-              {money(totalVolume)}
-              <small>Recorded activity</small>
-            </div>
-            <div
-              className="bar-chart"
-              role="img"
-              aria-label={filtered
-                .map((entry) => entry.id + " " + money(entry.amount))
-                .join(", ")}
-            >
-              {filtered
-                .slice(0, 12)
-                .reverse()
-                .map((entry, index) => (
-                  <div className="bar-column" key={entry.key}>
-                    <div className="bar-track">
-                      <div
-                        className={index % 2 ? "bar champagne" : "bar"}
-                        style={{
-                          height:
-                            Math.max(
-                              4,
-                              (entry.amount /
-                                Math.max(
-                                  ...filtered.map((item) => item.amount),
-                                )) *
-                                100,
-                            ) + "%",
-                        }}
-                        title={money(entry.amount)}
-                      />
-                    </div>
-                    <span>
-                      {new Date(entry.time).toLocaleDateString("en-GB", {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </div>
-                ))}
-            </div>
-          </ChartPanel>
-          <ChartPanel title="Transaction status" description="Demo journal">
-            <div className="distribution">
-              <div className="donut">
-                <strong className="numeric">{filtered.length}</strong>
-                <small>transfers</small>
-              </div>
-              <div className="distribution-labels">
-                <div>
-                  <span className="legend-dot" />
-                  Recorded <b>{filtered.length}</b>
-                </div>
-                <p>
-                  Every displayed transfer belongs to the browser simulation.
-                </p>
-                <Link className="text-link" to="/console/ledger">
-                  Inspect the journal <ArrowUpRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </ChartPanel>
-        </div>
-        <div className="overview-bottom">
-          <div>
-            {journal}
-            <section className="panel activity-panel">
-              <div className="panel-heading">
-                <h2>Recent session activity</h2>
-                <StatusBadge>Demo</StatusBadge>
-              </div>
-              <ActivityTimeline entries={entries} />
-            </section>
-          </div>
-          <div>
-            {healthPanel}
-            <section className="panel attention-panel">
-              <div className="panel-heading">
-                <h2>Operations workbench</h2>
-                <Clock3 size={17} />
-              </div>
-              <Link to="/console/approvals">
-                <span className="attention-icon">
-                  <ShieldCheck size={18} />
-                </span>
-                <div>
-                  <strong>Pending approvals</strong>
-                  <small>Review reserved transfers</small>
-                </div>
-                <ChevronRight size={15} />
-              </Link>
-              <Link to="/console/exceptions">
-                <span className="attention-icon">
-                  <CircleAlert size={18} />
-                </span>
-                <div>
-                  <strong>Exceptions</strong>
-                    <small>Investigate recorded operational events</small>
-                </div>
-                <ChevronRight size={15} />
-              </Link>
-              <div className="small-note">
-                Unavailable queues have no reported count.
-              </div>
-            </section>
-          </div>
-        </div>
-      </>
-    );
+  else if (section === "") content = <OverviewWorkspace health={health} />;
   else if (section === "approvals") content = <ApprovalQueue />;
   else if (section === "exceptions") content = <ExceptionsWorkspace />;
   else if (section === "settlements" || section === "reconciliation") content = <SettlementWorkspace initial={section === "settlements" ? "batches" : "reconciliation-runs"} />;

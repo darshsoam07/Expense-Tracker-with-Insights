@@ -6,7 +6,6 @@ import {
   ArrowLeftRight,
   BookOpen,
   Building2,
-  ChevronDown,
   CircleHelp,
   ClipboardCheck,
   FileClock,
@@ -137,7 +136,6 @@ export function Sidebar({
           <strong>LedgerOps Workspace</strong>
           <small>{user ? `${user.display_name} · ${user.roles[0] ?? "user"}` : "Sandbox environment"}</small>
         </div>
-        <ChevronDown size={15} />
       </div>
       <nav aria-label="Console navigation">
         {destinations.map((item, index) => (
@@ -155,8 +153,8 @@ export function Sidebar({
       <div className="sidebar-footer">
         <ShieldCheck size={20} />
         <div>
-          <strong>Synthetic funds only</strong>
-          <small>Session-only demo workspace</small>
+          <strong>Sandbox environment</strong>
+          <small>Synthetic funds · No live banking rails</small>
         </div>
       </div>
       <Link className="back-link" to="/">
@@ -199,11 +197,13 @@ export function Topbar({
         >
           <Menu size={19} />
         </button>
-        <span>Workspace</span>
-        <span className="divider">/</span>
-        <strong>{current?.label ?? "Workspace"}</strong>
+        <div className="topbar-breadcrumb">
+          <span>LEDGEROPS / WORKSPACE</span>
+          <strong>{current?.label ?? "Workspace"}</strong>
+        </div>
       </div>
       <div className="topbar-actions">
+        <span className="environment-chip"><i /> SANDBOX</span>
         <button
           className="health-pill"
           onClick={health.refresh}
@@ -223,12 +223,13 @@ export function Topbar({
           <CircleHelp size={18} />
         </a>
         {status === "authenticated" && user ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="user-identity">
             <span className="avatar" title={`${user.display_name} (${user.email})`}>
               {initials}
             </span>
-            <span style={{ fontSize: 12, fontWeight: 500, textTransform: "capitalize" }}>
-              {user.roles[0] ?? "user"}
+            <span className="user-identity-copy">
+              <strong>{user.display_name}</strong>
+              <small>{user.roles[0] ?? "user"}</small>
             </span>
             <button
               className="icon-button"
@@ -326,8 +327,8 @@ export function AppShell({
           {children}
         </main>
         <footer className="console-footer">
-          <span>LedgerOps · Simulated financial operations</span>
-          <span>Demo data · Browser session</span>
+          <span>LEDGEROPS · FINANCIAL OPERATIONS</span>
+          <span>API-backed records · Synthetic customers and funds</span>
         </footer>
       </div>
     </div>

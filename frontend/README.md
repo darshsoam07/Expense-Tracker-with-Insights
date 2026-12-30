@@ -47,3 +47,10 @@ GSAP and ScrollTrigger are intentionally deferred to the public-website motion P
 The public product website uses GSAP and ScrollTrigger for hero choreography, progressive section reveals and restrained decorative motion. These effects are scoped to the public experience and disabled under \`prefers-reduced-motion: reduce\`. The authenticated console does not use scroll-driven animation.
 
 The hero's dashboard preview is an illustrative synthetic-data composition, not a live balance or operational feed. The public website describes implemented LedgerOps functionality while retaining the simulated-banking boundary.
+
+
+## Banking operations console
+
+The authenticated console uses the shared Institutional Luxury foundation with a forest-green navigation shell, warm workspace canvas, opaque high-clarity data surfaces and responsive operational layouts. The overview requests accounts, transfers, payment instructions, approvals, settlement batches and exceptions from existing API endpoints independently. Failed resources are shown as unavailable rather than silently rendered as zero.
+
+The overview is a read-only aggregation of existing API resources. It introduces no new endpoint, does not alter financial workflows, and does not fabricate missing telemetry. Account balances are rendered from API currency and decimal strings without JavaScript floating-point conversion.
