@@ -40,3 +40,10 @@ The shared design tokens live in \`../design-system/ledgerops/tokens.css\`. The 
 The opt-in utility layer is imported by \`src/index.css\` from \`src/design-system.css\`. It provides typography utilities, the foundation/glass/foreground surface tiers, restrained ambient backgrounds and reduced-motion overrides. Existing pages do not change until they opt into these classes.
 
 GSAP and ScrollTrigger are intentionally deferred to the public-website motion PR so the dependency is introduced with actual scroll choreography rather than added unused to the foundation.
+
+
+## Public website motion
+
+The public product website uses GSAP and ScrollTrigger for hero choreography, progressive section reveals and restrained decorative motion. These effects are scoped to the public experience and disabled under \`prefers-reduced-motion: reduce\`. The authenticated console does not use scroll-driven animation.
+
+The hero's dashboard preview is an illustrative synthetic-data composition, not a live balance or operational feed. The public website describes implemented LedgerOps functionality while retaining the simulated-banking boundary.
