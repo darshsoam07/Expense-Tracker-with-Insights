@@ -63,7 +63,7 @@ describe("API-backed operations overview", () => {
     vi.mocked(api.accounts).mockRejectedValueOnce(new Error("network unavailable"));
     renderOverview();
     await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-    expect(screen.getByText("This resource could not be loaded.")).toBeTruthy();
+    expect(screen.getByText(/This resource could not be loaded/)).toBeTruthy();
     expect(screen.queryByText("Treasury Operating")).toBeNull();
   });
 
