@@ -3,32 +3,24 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronRight,
-  CircleAlert,
-  Clock3,
   Copy,
   Database,
   Plus,
   RefreshCw,
-  Scale,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  ActivityTimeline,
-  ChartPanel,
   ConfirmationDialog,
   DataTable,
   EmptyState,
   ErrorState,
   FilterBar,
   LoadingState,
-  MetricCard,
   PageHeader,
   StatusBadge,
 } from "../components/ui";
 import {
-  accountIds,
   accountNames,
   balancesFor,
   money,
