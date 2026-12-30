@@ -1,28 +1,23 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  ArrowRight,
   ArrowUpRight,
   Copy,
   Database,
-  Plus,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   ConfirmationDialog,
-  DataTable,
   EmptyState,
   ErrorState,
-  FilterBar,
   LoadingState,
   PageHeader,
   StatusBadge,
 } from "../components/ui";
 import {
   accountNames,
-  balancesFor,
   money,
   type Entry,
   type Health,
@@ -50,26 +45,8 @@ export function ConsolePages({
 
   const { user } = useAuth();
   const { section = "" } = useParams();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All statuses");
-  const [period, setPeriod] = useState("All activity");
-
   const [selected, setSelected] = useState<Entry | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
-
-  const balances = balancesFor(entries);
-  const visible = entries.filter((entry) =>
-    (entry.description + entry.id + accountNames[entry.source])
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
-  const filtered =
-    period === "Latest day"
-      ? visible.filter(
-          (entry) => entry.time.slice(0, 10) === entries[0]?.time.slice(0, 10),
-        )
-      : visible;
-  const totalVolume = filtered.reduce((sum, entry) => sum + entry.amount, 0);
 
   const title = destinations.find((item) => item.slug === section)?.label;
   async function copy(key: string) {
@@ -80,33 +57,6 @@ export function ConsolePages({
       toast.error("Clipboard unavailable");
     }
   }
-  const newTransfer = <Link className="button primary" to="/console/transfers"><Plus size={16}/> Internal transfers</Link>;
-  const journal = (
-    <section className="panel">
-      <div className="panel-heading">
-        <h2>
-          {section === "ledger" ? "Balanced journal" : "Recent transactions"}
-        </h2>
-        <span className="subtle">
-          Static demonstration data · Overview sample only
-        </span>
-      </div>
-      {section !== "" && (
-        <FilterBar
-          value={search}
-          setValue={setSearch}
-          status={status}
-          setStatus={setStatus}
-        />
-      )}
-      <DataTable entries={filtered} select={setSelected} />
-      {section === "" && (
-        <Link className="panel-footer-link" to="/console/transfers">
-          View all transactions <ArrowRight size={14} />
-        </Link>
-      )}
-    </section>
-  );
   const healthPanel = (
     <section className="panel health-panel">
       <div className="panel-heading">
