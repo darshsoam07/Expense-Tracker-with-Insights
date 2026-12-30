@@ -60,13 +60,13 @@ Glass is for selected hero/product-preview surfaces and contextual panels—not 
 
 ## Motion and accessibility contract
 
-Motion tokens are \`--lo-motion-fast\` (160ms), \`--lo-motion-base\` (220ms), and \`--lo-motion-reveal\` (600ms), with \`--lo-motion-ease\` shared by CSS transitions and future GSAP timelines. \`.lo-motion-interactive\` is an opt-in micro-interaction utility.
+Motion tokens are \`--lo-motion-fast\` (160ms), \`--lo-motion-base\` (220ms), and \`--lo-motion-reveal\` (600ms), with \`--lo-motion-ease\` shared by CSS transitions and GSAP timelines. \`.lo-motion-interactive\` is an opt-in micro-interaction utility.
 
 - Console interactions are immediate and restrained; never delay transaction or approval feedback.
 - Scroll choreography belongs on the public product website, not dense banking workflows.
-- GSAP/ScrollTrigger are introduced only with the public-site motion implementation, not as unused dependencies in the foundation.
+- GSAP and ScrollTrigger are used by the public-site motion layer only. Their timelines are scoped to the public experience; the authenticated console does not use scroll-driven animation.
 - Scroll reveals must be progressive enhancements: content remains visible when JavaScript or animation initialization is unavailable.
-- Future GSAP timelines must use \`gsap.matchMedia()\` or an equivalent reduced-motion branch.
+- Public-site GSAP timelines must use \`gsap.matchMedia()\` with an explicit `prefers-reduced-motion: no-preference` branch.
 - Respect \`prefers-reduced-motion\`: disable smooth scrolling, animation and transition effects.
 - Animate transform and opacity where motion is justified. Do not animate financial values in a way that implies a change to the underlying data.
 

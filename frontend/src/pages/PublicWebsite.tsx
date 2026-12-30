@@ -1,398 +1,481 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
+  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
+  Banknote,
+  BookOpen,
+  Building2,
   Check,
+  ChevronRight,
+  CircleDot,
   Database,
   Fingerprint,
   GitBranch,
+  Landmark,
   Layers,
   LockKeyhole,
   Menu,
-  Network,
   Scale,
   Server,
   ShieldCheck,
   Workflow,
+  X,
 } from "lucide-react";
-import { useState } from "react";
-import { Brand, StatusBadge } from "../components/ui";
-import { money } from "../model";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Brand } from "../components/ui";
+
+const capabilities = [
+  {
+    number: "01",
+    icon: Scale,
+    title: "Double-entry ledger",
+    description:
+      "Balanced journal postings, immutable posted entries and precise INR accounting.",
+    detail: "Financial core",
+    href: "/console/ledger",
+  },
+  {
+    number: "02",
+    icon: Banknote,
+    title: "Accounts & reservations",
+    description:
+      "Customer-scoped accounts, ledger and available balances, with concurrency-safe holds.",
+    detail: "Account controls",
+    href: "/console/accounts",
+  },
+  {
+    number: "03",
+    icon: Workflow,
+    title: "Maker-checker approvals",
+    description:
+      "Independent review, policy-driven decisions and hold-backed pending transfers.",
+    detail: "Operational governance",
+    href: "/console/approvals",
+  },
+  {
+    number: "04",
+    icon: ArrowDownRight,
+    title: "Payment orchestration",
+    description:
+      "Idempotent payment instructions and a deterministic simulated payment rail.",
+    detail: "Payment lifecycle",
+    href: "/console/payments",
+  },
+  {
+    number: "05",
+    icon: GitBranch,
+    title: "Settlement & reconciliation",
+    description:
+      "Settlement batches, statement imports, exact matching and auditable discrepancy handling.",
+    detail: "Financial control",
+    href: "/console/settlements",
+  },
+  {
+    number: "06",
+    icon: Activity,
+    title: "Exceptions & investigations",
+    description:
+      "Customer-scoped operational work items with assignment, notes and sequence-ordered history.",
+    detail: "Operations workbench",
+    href: "/console/exceptions",
+  },
+];
+
+const workflow = [
+  ["01", "Initiate", "Create an authorized transfer or payment instruction."],
+  ["02", "Validate & reserve", "Check policy, funds, ownership and available balance."],
+  ["03", "Review", "Apply independent maker-checker decisions where required."],
+  ["04", "Submit", "Send the instruction to the deterministic simulated rail."],
+  ["05", "Settle", "Process settlement batches and corresponding ledger postings."],
+  ["06", "Reconcile", "Compare statement records and classify discrepancies."],
+  ["07", "Investigate", "Route operational exceptions into an auditable work queue."],
+];
 
 function DashboardPreview() {
   return (
-    <div
-      className="product-preview"
-      aria-label="Demo operations dashboard preview"
-    >
-      <div className="preview-nav">
-        <Layers size={18} />
-        <div>
-          <strong>LedgerOps</strong>
-          <small>Operations console</small>
+    <div className="site-preview-stack" aria-label="Illustrative LedgerOps console preview">
+      <div className="preview-orbit preview-orbit-one" aria-hidden="true" />
+      <div className="preview-orbit preview-orbit-two" aria-hidden="true" />
+      <div className="site-preview-window lo-glass-surface">
+        <div className="site-preview-sidebar">
+          <div className="preview-brand-mark"><Layers size={17} /></div>
+          <span className="preview-side-active"><Landmark size={16} /></span>
+          <span><Banknote size={16} /></span>
+          <span><BookOpen size={16} /></span>
+          <span><ShieldCheck size={16} /></span>
+          <span><Activity size={16} /></span>
         </div>
-        <span className="preview-nav-active">Overview</span>
+        <div className="site-preview-main">
+          <div className="site-preview-topline">
+            <div>
+              <span className="preview-overline">LEDGEROPS / SANDBOX</span>
+              <strong>Financial overview</strong>
+            </div>
+            <div className="preview-avatar">OP</div>
+          </div>
+          <div className="preview-balance-card">
+            <div className="preview-balance-heading">
+              <span>Illustrative available balance</span>
+              <span className="preview-live-dot"><i /> Synthetic</span>
+            </div>
+            <strong>₹12,50,000.00</strong>
+            <div className="preview-balance-foot">
+              <span>INR · Sample workspace</span>
+              <span><BadgeCheck size={13} /> Ledger balanced</span>
+            </div>
+          </div>
+          <div className="preview-stat-grid">
+            <div><span>Ledger entries</span><strong>02</strong><small>Illustrative</small></div>
+            <div><span>Pending holds</span><strong>—</strong><small>Not live data</small></div>
+          </div>
+          <div className="preview-activity">
+            <div className="preview-activity-head">
+              <strong>Recent activity</strong>
+              <span>Example rows</span>
+            </div>
+            <div className="preview-activity-row">
+              <span className="preview-activity-icon"><ArrowDownRight size={14} /></span>
+              <span><b>Internal allocation</b><small>Sample journal entry</small></span>
+              <strong>₹25,000.00</strong>
+            </div>
+            <div className="preview-activity-row">
+              <span className="preview-activity-icon"><ArrowUpRight size={14} /></span>
+              <span><b>Reserve adjustment</b><small>Sample journal entry</small></span>
+              <strong>₹7,500.00</strong>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="preview-content">
-        <div className="preview-title">
-          <span>Workspace overview</span>
-          <StatusBadge>Demo data</StatusBadge>
-        </div>
-        <div className="preview-balance">
-          <div>
-            <small>Total simulated balance</small>
-            <strong>{money(12500000)}</strong>
-          </div>
-          <span className="mini-trend">
-            <Scale size={16} /> Balanced journal
-          </span>
-        </div>
-        <div className="preview-chart">
-          <div className="chart-topline">
-            <span>Transfer activity</span>
-            <small>3 recorded transfers</small>
-          </div>
-          <svg
-            viewBox="0 0 600 140"
-            role="img"
-            aria-label="Demo transfer amounts, 1250, 750 and 250 dollars"
-          >
-            <path
-              d="M0 35H600 M0 75H600 M0 115H600"
-              stroke="#E6E1D7"
-              strokeDasharray="4 6"
-            />
-            <path
-              d="M20 30 L290 65 L570 112"
-              fill="none"
-              stroke="#244F43"
-              strokeWidth="3"
-            />
-            <circle cx="20" cy="30" r="5" fill="#B89A6A" />
-            <circle cx="290" cy="65" r="5" fill="#B89A6A" />
-            <circle cx="570" cy="112" r="5" fill="#B89A6A" />
-          </svg>
-        </div>
-        <div className="preview-bottom">
-          <span>Latest transfer</span>
-          <strong className="numeric">{money(25000)}</strong>
-          <StatusBadge tone="success">Recorded</StatusBadge>
-        </div>
+      <div className="preview-floating-note">
+        <span className="preview-floating-icon"><ShieldCheck size={16} /></span>
+        <span><strong>Controls first.</strong><small>Traceable by design.</small></span>
+        <Check size={16} />
+      </div>
+      <div className="preview-caption">
+        <span><i /> Interface concept</span>
+        <span>All displayed values are illustrative synthetic data.</span>
       </div>
     </div>
   );
 }
-export function PublicWebsite() {
-  const [menu, setMenu] = useState(false);
+
+function ArchitectureDiagram() {
+  const nodes = [
+    { icon: Layers, title: "React + TypeScript", detail: "Public site & console", kind: "frontend" },
+    { icon: Server, title: "FastAPI", detail: "Modular monolith API", kind: "api" },
+    { icon: Database, title: "PostgreSQL 17", detail: "Financial source of truth", kind: "database" },
+  ];
+
   return (
-    <div className="public-site">
-      <a className="skip-link" href="#public-content">
-        Skip to content
-      </a>
-      <header className="public-header">
-        <div className="public-wrap public-nav">
+    <div className="architecture-diagram" aria-label="LedgerOps application architecture">
+      {nodes.map((node, index) => (
+        <div className="architecture-node-wrap" key={node.kind}>
+          <article className="architecture-node">
+            <span className="architecture-node-icon"><node.icon size={20} /></span>
+            <span className="architecture-node-copy">
+              <strong>{node.title}</strong>
+              <small>{node.detail}</small>
+            </span>
+            <span className="architecture-node-status"><i /> Implemented</span>
+          </article>
+          {index < nodes.length - 1 && (
+            <div className="architecture-connector" aria-hidden="true">
+              <span /><ArrowRight size={15} /><span />
+            </div>
+          )}
+        </div>
+      ))}
+      <div className="architecture-support">
+        <span><Building2 size={15} /> Same-origin Vite proxy</span>
+        <span><GitBranch size={15} /> GitHub Actions CI</span>
+        <span><Layers size={15} /> Docker Compose</span>
+      </div>
+      <p className="architecture-note">
+        A modular monolith with PostgreSQL persistence. Simulated external payment behavior is kept explicit;
+        no real banking rail is connected.
+      </p>
+    </div>
+  );
+}
+
+export function PublicWebsite() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof window.matchMedia !== "function") return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia(root);
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const context = gsap.context(() => {
+        const intro = gsap.timeline({
+          defaults: { ease: "power3.out", duration: 0.85 },
+        });
+        intro
+          .from(".hero-kicker", { y: 18, autoAlpha: 0 })
+          .from(".hero-title-line", { yPercent: 105, autoAlpha: 0, stagger: 0.12 }, "-=0.48")
+          .from(".hero-description", { y: 18, autoAlpha: 0 }, "-=0.38")
+          .from(".hero-actions, .hero-trust-note", { y: 14, autoAlpha: 0, stagger: 0.12 }, "-=0.34")
+          .from(".site-preview-stack", { y: 28, rotateY: -7, autoAlpha: 0, duration: 1.1 }, "-=0.78");
+
+        gsap.utils.toArray<HTMLElement>("[data-reveal]", root).forEach((element) => {
+          gsap.from(element, {
+            y: 28,
+            autoAlpha: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: element,
+              start: "top 88%",
+              once: true,
+            },
+          });
+        });
+
+        gsap.to(".preview-orbit-one", {
+          rotate: 360,
+          duration: 42,
+          repeat: -1,
+          ease: "none",
+          transformOrigin: "50% 50%",
+        });
+        gsap.to(".preview-orbit-two", {
+          rotate: -360,
+          duration: 58,
+          repeat: -1,
+          ease: "none",
+          transformOrigin: "50% 50%",
+        });
+        gsap.to(".preview-floating-note", {
+          y: -7,
+          duration: 3.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }, root);
+
+      return () => context.revert();
+    });
+
+    return () => media.revert();
+  }, []);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  return (
+    <div className="public-experience lo-surface-foundation" ref={rootRef}>
+      <a className="site-skip-link" href="#public-main">Skip to content</a>
+      <header className="site-header">
+        <div className="site-container site-header-inner">
           <Brand />
           <button
-            className="icon-button mobile-menu"
-            aria-label="Toggle website navigation"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
+            className="site-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="public-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <Menu />
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <nav
-            className={menu ? "website-links expanded" : "website-links"}
-            aria-label="Website navigation"
+            id="public-navigation"
+            className={menuOpen ? "site-navigation is-open" : "site-navigation"}
+            aria-label="Main navigation"
           >
-            {["Platform", "Operations", "Reliability", "Architecture"].map(
-              (text) => (
-                <a
-                  key={text}
-                  href={"#" + text.toLowerCase()}
-                  onClick={() => setMenu(false)}
-                >
-                  {text}
-                </a>
-              ),
-            )}
-            <a href="https://github.com/darshsoam07/Expense-Tracker-with-Insights/tree/main/docs">
-              Documentation <ArrowUpRight size={12} />
+            <a href="#platform" onClick={closeMenu}>Platform</a>
+            <a href="#operations" onClick={closeMenu}>Operations</a>
+            <a href="#architecture" onClick={closeMenu}>Architecture</a>
+            <a href="#trust" onClick={closeMenu}>Trust</a>
+            <a
+              href="https://github.com/darshsoam07/Expense-Tracker-with-Insights/tree/main/docs"
+              onClick={closeMenu}
+            >
+              Documentation <ArrowUpRight size={13} />
             </a>
           </nav>
-          <Link to="/console" className="button primary nav-launch">
-            Launch demo <ArrowUpRight size={15} />
+          <Link to="/console" className="site-header-cta">
+            Open console <ArrowUpRight size={15} />
           </Link>
         </div>
       </header>
-      <main id="public-content">
-        <section className="public-hero public-wrap">
-          <div className="hero-copy">
-            <div className="eyebrow">
-              <span />
-              Financial operations, considered.
+
+      <main id="public-main">
+        <section className="site-hero lo-atmosphere">
+          <div className="site-hero-grid" aria-hidden="true" />
+          <div className="site-container site-hero-layout">
+            <div className="site-hero-copy">
+              <div className="hero-kicker"><span /> Banking operations, engineered.</div>
+              <h1 className="site-hero-title" aria-label="Financial integrity. Operational control.">
+                <span className="hero-title-line">Financial integrity.</span>
+                <span className="hero-title-line hero-title-accent">Operational control.</span>
+              </h1>
+              <p className="hero-description">
+                A cloud-native banking operations environment built around balanced books,
+                controlled money movement and accountable workflows.
+              </p>
+              <div className="hero-actions">
+                <Link className="site-button site-button-primary" to="/console">
+                  Explore the console <ArrowRight size={17} />
+                </Link>
+                <a className="site-text-link" href="#architecture">
+                  Inspect the architecture <ArrowUpRight size={15} />
+                </a>
+              </div>
+              <div className="hero-trust-note">
+                <span><ShieldCheck size={15} /> Synthetic customers. Simulated funds.</span>
+                <i />
+                <span>Built for engineering transparency.</span>
+              </div>
             </div>
-            <h1>
-              Financial integrity.
-              <br />
-              By design.
-            </h1>
-            <p>
-              A considered workspace for banking operations.
-              <br className="desktop-break" /> Explore simulated accounts,
-              balanced transfers,
-              <br className="desktop-break" /> and the engineering behind every
-              movement.
-            </p>
-            <div className="hero-actions">
-              <Link className="button primary" to="/console">
-                Explore the console <ArrowRight size={17} />
-              </Link>
-              <a className="text-link" href="#architecture">
-                View architecture <ArrowDownIcon />
-              </a>
-            </div>
-            <div className="hero-note">
-              <ShieldCheck size={15} />
-              <span>
-                Synthetic customers. Simulated funds. Real engineering.
-              </span>
+            <div className="site-hero-visual">
+              <DashboardPreview />
             </div>
           </div>
-          <div className="hero-product">
-            <div className="preview-label">
-              <span className="tiny-square" />
-              The operations workspace <span>01 / Demo</span>
-            </div>
-            <DashboardPreview />
-            <div className="preview-footnote">
-              <span>Clarity at every level.</span>
-              <Link to="/console">
-                Enter workspace <ArrowUpRight size={13} />
-              </Link>
-            </div>
+          <div className="site-hero-bottom site-container">
+            <span>LEDGEROPS / FINANCIAL OPERATIONS PLATFORM</span>
+            <span>01 — PRODUCT OVERVIEW</span>
           </div>
         </section>
-        <div className="technology-strip public-wrap">
-          <span>Built on a deliberate foundation</span>
-          <strong>FastAPI</strong>
-          <strong>React</strong>
-          <strong>TypeScript</strong>
-          <strong>
-            PostgreSQL <small>Foundation</small>
-          </strong>
-          <strong>Docker</strong>
-        </div>
-        <section id="platform" className="public-section public-wrap">
-          <div className="section-intro">
+
+        <section className="platform-section site-container" id="platform">
+          <div className="site-section-heading" data-reveal>
             <div>
-              <div className="eyebrow">A single operating perspective</div>
-              <h2>
-                The detail matters.
-                <br />
-                So does the whole.
-              </h2>
+              <span className="site-eyebrow">A coherent operating model</span>
+              <h2>One financial system.<br /><em>Every action accounted for.</em></h2>
             </div>
             <p>
-              Financial integrity, controlled operations, and service
-              reliability belong in the same conversation.
+              LedgerOps brings the financial core and the operational controls around it
+              into one inspectable, role-aware workspace.
             </p>
           </div>
           <div className="capability-grid">
-            {[
-              {
-                icon: Scale,
-                title: "Banking core",
-                text: "Inspect equal debits and credits in a working, session-only transfer sandbox.",
-                link: "/console/ledger",
-                label: "Explore the ledger",
-              },
-              {
-                icon: Workflow,
-                title: "Financial operations",
-                text: "A dedicated workspace for the approval, settlement, and reconciliation roadmap.",
-                link: "/console/approvals",
-                label: "View operations",
-              },
-              {
-                icon: Fingerprint,
-                title: "Governance",
-                text: "Clear boundaries for identity, permissions, and the future audit history.",
-                link: "/console/audit",
-                label: "View governance",
-              },
-              {
-                icon: Network,
-                title: "Reliability engineering",
-                text: "Read service readiness from the API, with explicit unavailable states.",
-                link: "/console/health",
-                label: "Check service health",
-              },
-            ].map((card) => (
-              <article key={card.title}>
-                <card.icon size={25} />
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-                <Link to={card.link}>
-                  {card.label}
-                  <ArrowUpRight size={15} />
+            {capabilities.map((item) => (
+              <article className="capability-card" key={item.number} data-reveal>
+                <div className="capability-card-top">
+                  <span className="capability-number">{item.number}</span>
+                  <span className="capability-icon"><item.icon size={19} /></span>
+                </div>
+                <span className="capability-detail">{item.detail}</span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <Link to={item.href} aria-label={"Explore " + item.title}>
+                  Explore workspace <ArrowUpRight size={15} />
                 </Link>
               </article>
             ))}
           </div>
         </section>
-        <section id="operations" className="operations-section">
-          <div className="public-wrap operations-layout">
-            <div>
-              <div className="eyebrow">Designed for operational control</div>
-              <h2>
-                A clear path.
-                <br />
-                An accountable record.
-              </h2>
+
+        <section className="operations-story lo-atmosphere--dark" id="operations">
+          <div className="site-container operations-story-layout">
+            <div className="operations-story-copy" data-reveal>
+              <span className="site-eyebrow site-eyebrow-light">The controlled lifecycle</span>
+              <h2>Money moves.<br /><em>Control stays.</em></h2>
               <p>
-                Follow the financial lifecycle from initiation to audit. The
-                transfer sandbox is available today; approval and reconciliation
-                workflows follow the backend roadmap.
+                Every workflow has a defined state, an authorized actor and a traceable outcome.
+                External payment and statement behavior is simulated, never represented as a live bank connection.
               </p>
-              <Link className="button light" to="/console/transfers">
-                Try a simulated transfer <ArrowRight size={17} />
+              <Link className="site-button site-button-light" to="/console/payments">
+                Explore payment operations <ArrowRight size={16} />
               </Link>
             </div>
-            <ol className="workflow">
-              {[
-                "Initiate",
-                "Validate",
-                "Approve",
-                "Post",
-                "Reconcile",
-                "Audit",
-              ].map((step, index) => (
-                <li key={step}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{step}</strong>
-                  <small>
-                    {index === 0 || index === 3
-                      ? "Browser simulation"
-                      : "Design target"}
-                  </small>
+            <ol className="workflow-list">
+              {workflow.map(([number, title, description]) => (
+                <li key={number} data-reveal>
+                  <span className="workflow-number">{number}</span>
+                  <span className="workflow-copy">
+                    <strong>{title}</strong>
+                    <small>{description}</small>
+                  </span>
+                  <ChevronRight size={17} />
                 </li>
               ))}
             </ol>
           </div>
         </section>
-        <section id="architecture" className="public-section public-wrap">
-          <div className="section-intro">
+
+        <section className="architecture-section site-container" id="architecture">
+          <div className="site-section-heading" data-reveal>
             <div>
-              <div className="eyebrow">Engineering, made legible</div>
-              <h2>A foundation you can inspect.</h2>
+              <span className="site-eyebrow">Architecture, made inspectable</span>
+              <h2>Simple boundaries.<br /><em>Strong guarantees.</em></h2>
             </div>
-            <a
-              className="text-link"
-              href="https://github.com/darshsoam07/Expense-Tracker-with-Insights/tree/main/docs/architecture"
-            >
-              Read the architecture decisions <ArrowUpRight size={16} />
-            </a>
-          </div>
-          <div className="architecture-flow">
-            {[
-              {
-                icon: Layers,
-                name: "React workspace",
-                detail: "Interactive demo · available",
-              },
-              {
-                icon: Server,
-                name: "FastAPI",
-                detail: "Health & request context · available",
-              },
-              {
-                icon: Database,
-                name: "PostgreSQL 17",
-                detail: "PR 3 foundation · local setup",
-              },
-            ].map((item) => (
-              <article key={item.name}>
-                <item.icon size={26} />
-                <h3>{item.name}</h3>
-                <p>{item.detail}</p>
-              </article>
-            ))}
-          </div>
-          <div className="architecture-target">
-            <GitBranch size={16} />
             <p>
-              Modular monolith · Future additions include authentication,
-              durable ledger posting, an outbox, and measured telemetry.
+              A modular monolith keeps domain boundaries explicit while PostgreSQL
+              protects the financial source of truth.
             </p>
           </div>
+          <ArchitectureDiagram />
         </section>
-        <section id="reliability" className="public-wrap reliability-section">
-          <div>
-            <div className="eyebrow">Trust through transparency</div>
-            <h2>Reliability is a practice.</h2>
-            <p>
-              Explore the safeguards present in the code, alongside an explicit
-              view of the work ahead.
-            </p>
-          </div>
-          <div className="reliability-list">
-            <div>
-              <Check size={18} />
-              <span>
-                <strong>Traceable requests</strong>
-                <small>Structured JSON logs and correlation IDs.</small>
-              </span>
+
+        <section className="trust-section" id="trust">
+          <div className="site-container trust-layout">
+            <div className="trust-heading" data-reveal>
+              <span className="site-eyebrow">Trust is implemented</span>
+              <h2>Not a claim.<br /><em>An engineering discipline.</em></h2>
+              <p>
+                The platform demonstrates concrete controls in code and tests.
+                It remains a simulated portfolio environment, not a licensed banking service.
+              </p>
             </div>
-            <div>
-              <Check size={18} />
-              <span>
-                <strong>Explicit service readiness</strong>
-                <small>Independent liveness and readiness endpoints.</small>
-              </span>
-            </div>
-            <div>
-              <LockKeyhole size={18} />
-              <span>
-                <strong>A documented security roadmap</strong>
-                <small>
-                  Sessions, CSRF, RBAC and audit enforcement are planned.
-                </small>
-              </span>
+            <div className="trust-grid">
+              <article data-reveal><span><LockKeyhole size={18} /></span><strong>Session security</strong><small>Argon2id password hashing, opaque sessions and CSRF protection.</small></article>
+              <article data-reveal><span><Fingerprint size={18} /></span><strong>Role-based access</strong><small>Permission checks and customer-membership enforcement.</small></article>
+              <article data-reveal><span><Scale size={18} /></span><strong>Financial integrity</strong><small>Atomic postings, decimal precision and balanced journals.</small></article>
+              <article data-reveal><span><BookOpen size={18} /></span><strong>Auditability</strong><small>Transactional audit records and append-only operational history.</small></article>
             </div>
           </div>
         </section>
-        <section className="public-wrap final-cta">
-          <div className="eyebrow">Step inside the sandbox</div>
-          <h2>See the whole picture.</h2>
-          <Link className="button primary" to="/console">
-            Explore the console <ArrowRight size={17} />
-          </Link>
+
+        <section className="closing-section site-container" data-reveal>
+          <div className="closing-panel lo-atmosphere--dark">
+            <span className="site-eyebrow site-eyebrow-light">Step inside LedgerOps</span>
+            <h2>Built around integrity.<br /><em>Designed for control.</em></h2>
+            <p>Explore the simulated banking operations environment and inspect the engineering behind it.</p>
+            <div className="closing-actions">
+              <Link className="site-button site-button-light" to="/console">
+                Launch operations console <ArrowRight size={16} />
+              </Link>
+              <a
+                className="site-text-link site-text-link-light"
+                href="https://github.com/darshsoam07/Expense-Tracker-with-Insights"
+              >
+                View source on GitHub <ArrowUpRight size={15} />
+              </a>
+            </div>
+            <div className="closing-monogram" aria-hidden="true">L.</div>
+          </div>
         </section>
       </main>
-      <footer className="public-footer public-wrap">
-        <div>
-          <Brand />
-          <p>
-            A simulated financial operations platform.
-            <br />
-            Synthetic customers and funds only. No real banking rails or
-            regulatory certification.
-          </p>
+
+      <footer className="site-footer">
+        <div className="site-container site-footer-main">
+          <div className="site-footer-brand">
+            <Brand />
+            <p>Financial integrity. Operational control. Infrastructure reliability.</p>
+          </div>
+          <div className="site-footer-links">
+            <div><span>Explore</span><Link to="/console">Operations console</Link><a href="#platform">Platform</a><a href="#architecture">Architecture</a></div>
+            <div><span>Resources</span><a href="https://github.com/darshsoam07/Expense-Tracker-with-Insights">GitHub repository</a><a href="https://github.com/darshsoam07/Expense-Tracker-with-Insights/tree/main/docs">Documentation</a><a href="#trust">Security & trust</a></div>
+          </div>
         </div>
-        <div>
-          <a href="https://github.com/darshsoam07/Expense-Tracker-with-Insights">
-            Repository <ArrowUpRight size={14} />
-          </a>
-          <a href="https://github.com/darshsoam07/Expense-Tracker-with-Insights/tree/main/docs">
-            Documentation
-          </a>
-          <Link to="/console">Demo workspace</Link>
-          <small>LedgerOps · 2026</small>
+        <div className="site-container site-footer-bottom">
+          <span>© {new Date().getFullYear()} LedgerOps. Built for engineering demonstration.</span>
+          <span><CircleDot size={12} /> Synthetic customers · Simulated funds · No real banking rails</span>
         </div>
       </footer>
     </div>
   );
-}
-function ArrowDownIcon() {
-  return <ArrowRight size={15} className="arrow-down" />;
 }
