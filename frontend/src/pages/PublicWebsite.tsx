@@ -18,7 +18,6 @@ import {
   Layers,
   LockKeyhole,
   Menu,
-  Network,
   Scale,
   Server,
   ShieldCheck,
@@ -168,7 +167,7 @@ function ArchitectureDiagram() {
   const nodes = [
     { icon: Layers, title: "React + TypeScript", detail: "Public site & console", kind: "frontend" },
     { icon: Server, title: "FastAPI", detail: "Modular monolith API", kind: "api" },
-    { icon: DatabaseIcon, title: "PostgreSQL 17", detail: "Financial source of truth", kind: "database" },
+    { icon: Database, title: "PostgreSQL 17", detail: "Financial source of truth", kind: "database" },
   ];
 
   return (
@@ -203,17 +202,13 @@ function ArchitectureDiagram() {
   );
 }
 
-function DatabaseIcon({ size = 20 }: { size?: number }) {
-  return <Building2 size={size} />;
-}
-
 export function PublicWebsite() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || typeof window.matchMedia !== "function") return;
 
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia(root);
@@ -321,7 +316,7 @@ export function PublicWebsite() {
           <div className="site-container site-hero-layout">
             <div className="site-hero-copy">
               <div className="hero-kicker"><span /> Banking operations, engineered.</div>
-              <h1 className="site-hero-title">
+              <h1 className="site-hero-title" aria-label="Financial integrity. Operational control.">
                 <span className="hero-title-line">Financial integrity.</span>
                 <span className="hero-title-line hero-title-accent">Operational control.</span>
               </h1>
